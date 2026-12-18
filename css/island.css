@@ -201,3 +201,6 @@ img.particle { height: auto; }
 .sprite.sp-pond.full { width: 50%; height: 18%; }
 .brand-avatar { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px rgba(40, 30, 90, .35); border: 2px solid #fff; }
 .modal-logo { display: block; width: 92px; height: 92px; margin: 0 auto 10px; border-radius: 22px; object-fit: cover; box-shadow: 0 8px 20px rgba(40, 30, 90, .35); border: 3px solid #fff; }
+
+.about { background: #f4f1ff; border-radius: 14px; padding: 10px 12px; font-size: .95em; line-height: 1.45; margin: 4px 0 10px; }
+.about-level { margin: 8px 0; }
