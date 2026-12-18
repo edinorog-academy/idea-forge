@@ -195,3 +195,9 @@ img.particle { height: auto; }
 /* новые сцены */
 .sprite.sp-puddle { width: 46%; height: 15%; border-radius: 50%; z-index: 1; background: radial-gradient(ellipse, rgba(70, 140, 200, .9), rgba(120, 180, 225, .55)); }
 .scene.fx-win .sprite.sp-hero.walker, .scene.fx-flaw .sprite.sp-hero.walker { animation: none; transition: transform 1.8s ease-in-out .3s; transform: translate(var(--dx), var(--dy)); }
+
+/* пруд слонёнка и аватар */
+.sprite.sp-pond { width: 14%; height: 5%; border-radius: 50%; z-index: 1; background: radial-gradient(ellipse, rgba(60, 150, 220, .95), rgba(110, 190, 235, .6)); transition: width 1.8s ease, height 1.8s ease, translate .2s ease-out; }
+.sprite.sp-pond.full { width: 50%; height: 18%; }
+.brand-avatar { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px rgba(40, 30, 90, .35); border: 2px solid #fff; }
+.modal-logo { display: block; width: 92px; height: 92px; margin: 0 auto 10px; border-radius: 22px; object-fit: cover; box-shadow: 0 8px 20px rgba(40, 30, 90, .35); border: 3px solid #fff; }

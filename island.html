@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#7dd3fc">
   <title>IDEA FORGE — Остров чудо-штук</title>
-  <link rel="icon" type="image/png" href="./assets/idea-forge-lab.png">
-  <link rel="stylesheet" href="./css/island.css?v=3d5">
+  <link rel="icon" type="image/png" href="./assets/idea-forge-avatar.png">
+  <link rel="stylesheet" href="./css/island.css?v=3d7">
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><span class="brand-mark">IF</span><span><b>IDEA FORGE</b><small>Остров чудо-штук · прототип</small></span></div>
+      <div class="brand"><img class="brand-avatar" src="./assets/idea-forge-avatar.png" alt="IDEA FORGE"><span><b>IDEA FORGE</b><small>Остров чудо-штук · прототип</small></span></div>
       <div class="top-actions">
         <span class="sparks" id="sparks" title="Искры: каждый новый способ и каждое улучшение">✨ 0</span>
         <button class="chip" id="album-btn" type="button">📒 Альбом</button>
@@ -57,6 +57,7 @@
 
   <div class="overlay" id="level-overlay" hidden>
     <div class="modal">
+      <img class="modal-logo" src="./assets/idea-forge-avatar.png" alt="IDEA FORGE">
       <h2>Выбери уровень</h2>
       <p class="muted">Уровень можно поменять в любой момент — найденные способы сохранятся.</p>
       <div class="levels" id="levels"></div>
@@ -71,6 +72,6 @@
     </div>
   </div>
 
-  <script src="./js/island.js?v=3d5"></script>
+  <script src="./js/island.js?v=3d7"></script>
 </body>
 </html>
