@@ -998,13 +998,22 @@
   });
 
   // ---------- установка на телефон ----------
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  // Для размещения на сайте: адрес с ?embed=1 (или показ внутри iframe) — без установки на телефон.
+  const embedMode = new URLSearchParams(location.search).has("embed") || window.self !== window.top;
+  if (embedMode) {
+    document.documentElement.classList.add("embed");
+  } else {
+    const mf = document.createElement("link");
+    mf.rel = "manifest"; mf.href = "./manifest-island.webmanifest";
+    document.head.appendChild(mf);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
   }
   let deferredInstall = null;
   const installBtn = $("install-btn");
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-  if (!isStandalone) installBtn.hidden = false;
+  if (!isStandalone && !embedMode) installBtn.hidden = false;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
   window.addEventListener("appinstalled", () => { installBtn.hidden = true; $("install-overlay").hidden = true; });
   installBtn.addEventListener("click", async () => {
