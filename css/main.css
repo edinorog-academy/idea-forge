@@ -1,0 +1,349 @@
+/* D:\CreativeTrainer\css\main.css */
+/* Базовые стили, сетка и адаптивная навигация */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(236, 72, 153, 0.04) 0%, transparent 45%);
+}
+
+/* Контейнер приложения */
+.app-container {
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 20px 100px 20px;
+  flex: 1;
+}
+
+/* Верхняя панель (Header) */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0 20px 0;
+  border-bottom: 1px solid var(--bg-card-border);
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo-container {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 23, 34, 0.7);
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 16px var(--cyan-glow);
+}
+
+.brand-logo-img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #ffffff 40%, var(--cyan-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.header-user-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--bg-card-border);
+}
+
+.badge-xp {
+  color: var(--cyan-accent);
+  border-color: rgba(6, 182, 212, 0.3);
+}
+
+.btn-install {
+  display: none;
+  background: var(--cyan-accent);
+  color: #000;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-install:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+
+/* Переключатель режимов (Обычный, Турбо, Турбо2) */
+.level-switch-container {
+  display: flex;
+  background: var(--bg-surface);
+  padding: 5px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-card-border);
+  margin-bottom: 24px;
+  gap: 6px;
+}
+
+.level-toggle-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.level-toggle-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Активные состояния кнопок режимов */
+.level-toggle-btn[data-level="normal"].active {
+  background: var(--accent-normal-bg);
+  color: var(--accent-normal);
+  border: 1px solid var(--accent-normal);
+  box-shadow: 0 0 16px var(--accent-normal-glow);
+}
+
+.level-toggle-btn[data-level="turbo"].active {
+  background: var(--accent-turbo-bg);
+  color: var(--accent-turbo);
+  border: 1px solid var(--accent-turbo);
+  box-shadow: 0 0 16px var(--accent-turbo-glow);
+}
+
+.level-toggle-btn[data-level="turbo2"].active {
+  background: var(--accent-turbo2-bg);
+  color: var(--accent-turbo2);
+  border: 1px solid var(--accent-turbo2);
+  box-shadow: 0 0 18px var(--accent-turbo2-glow);
+}
+
+/* Секции экранов */
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Фирменный баннер-символ лаборатории на главном экране */
+.lab-symbol-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(22, 29, 45, 0.75) 0%, rgba(14, 20, 32, 0.85) 100%);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+
+.lab-symbol-img-wrap {
+  flex-shrink: 0;
+  height: 64px;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab-symbol-img {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: var(--radius-sm);
+  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.25));
+}
+
+.lab-symbol-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-symbol-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--cyan-accent);
+  background: rgba(6, 182, 212, 0.12);
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.lab-symbol-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.2px;
+}
+
+/* Нижняя навигационная панель (Dock / TabBar) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(18, 23, 34, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--bg-card-border);
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px 14px 16px;
+  z-index: 100;
+}
+
+.nav-bar {
+  max-width: 600px;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 16px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+
+.nav-item .nav-icon {
+  font-size: 18px;
+  transition: var(--transition);
+}
+
+.nav-item:hover {
+  color: var(--text-secondary);
+}
+
+.nav-item.active {
+  color: var(--cyan-accent);
+}
+
+.nav-item.active .nav-icon {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 8px var(--cyan-glow));
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 600px) {
+  .app-container {
+    padding: 12px 14px 90px 14px;
+  }
+  .brand-logo-container {
+    height: 38px;
+  }
+  .brand-logo-img {
+    height: 34px;
+  }
+  .brand-name {
+    font-size: 18px;
+  }
+  .brand-tagline {
+    display: none;
+  }
+  .lab-symbol-banner {
+    padding: 10px 14px;
+    gap: 12px;
+  }
+  .lab-symbol-img-wrap,
+  .lab-symbol-img {
+    height: 52px;
+  }
+  .lab-symbol-title {
+    font-size: 14px;
+  }
+  .level-toggle-btn {
+    font-size: 12px;
+    padding: 8px 6px;
+    gap: 4px;
+  }
+  .badge-pill {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+}

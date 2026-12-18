@@ -1,0 +1,20 @@
+{
+  "name": "IDEA FORGE — Кузница идей",
+  "short_name": "IDEA FORGE",
+  "description": "Бесплатная офлайн-игра для развития творческого, изобретательского и системного мышления.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/idea-forge-lab.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["education", "productivity"]
+}

@@ -1,0 +1,26 @@
+# Резервные копии
+backup/
+.Codex/
+
+# Переменные окружения
+.env
+.env.*
+!.env.example
+
+# Логи
+*.log
+
+# Системные и временные файлы ОС и редакторов
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Локальные настройки Claude
+.claude/

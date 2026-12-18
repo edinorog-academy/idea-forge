@@ -1,0 +1,120 @@
+// D:\CreativeTrainer\sw.js
+// Service Worker для 100% автономной офлайн-работы приложения CreativeTrainer
+
+const CACHE_PREFIX = "idea-forge-";
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
+
+const ASSETS_TO_CACHE = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./assets/idea-forge-lab.png",
+  "./forge-prototype.html",
+  "./island.html",
+  "./css/island.css",
+  "./js/island.js",
+  "./assets/3d/base_balloon.png",
+  "./assets/3d/base_bucket.png",
+  "./assets/3d/base_drum.png",
+  "./assets/3d/base_dryer.png",
+  "./assets/3d/base_freezer.png",
+  "./assets/3d/base_magnet.png",
+  "./assets/3d/base_pillow.png",
+  "./assets/3d/base_spring.png",
+  "./assets/3d/base_sprinkler.png",
+  "./assets/3d/base_torch.png",
+  "./assets/3d/base_umbrella.png",
+  "./assets/3d/fx_star.png",
+  "./assets/3d/ground_beach.png",
+  "./assets/3d/ground_hill.png",
+  "./assets/3d/ground_pier.png",
+  "./assets/3d/mod_bouncy.png",
+  "./assets/3d/mod_glowing.png",
+  "./assets/3d/mod_growing.png",
+  "./assets/3d/mod_icy.png",
+  "./assets/3d/mod_inflatable.png",
+  "./assets/3d/mod_singing.png",
+  "./assets/3d/mod_sticky.png",
+  "./assets/3d/mod_whirling.png",
+  "./assets/3d/prop_apple.png",
+  "./assets/3d/prop_boat_red.png",
+  "./assets/3d/prop_boat_yellow.png",
+  "./assets/3d/prop_sun.png",
+  "./assets/3d/prop_tree.png",
+  "./assets/3d/res_hedgehog.png",
+  "./assets/3d/res_seal.png",
+  "./assets/3d/res_snowman.png",
+  "./css/theme.css",
+  "./css/forge-prototype.css",
+  "./css/main.css",
+  "./css/components.css",
+  "./js/app.js",
+  "./js/forge-prototype.js",
+  "./js/db.js",
+  "./js/exercises.js",
+  "./js/gamification.js",
+  "./js/ui.js",
+  "./data/exercises.js"
+];
+
+// Установка: предварительное кэширование всех оболочек и ресурсов
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => {
+        console.log("[Service Worker] Кэширование всех ресурсов приложения");
+        return cache.addAll(ASSETS_TO_CACHE);
+      })
+      .then(() => self.skipWaiting())
+  );
+});
+
+// Активация: очистка устаревших кэшей
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => {
+        return Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        );
+      })
+      .then(() => self.clients.claim())
+  );
+});
+
+// Перехват запросов (Стратегия: Cache-First с откатом на Network)
+self.addEventListener("fetch", (event) => {
+  // Игнорируем не-GET запросы и сторонние схемы
+  if (event.request.method !== "GET") return;
+
+  event.respondWith(
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+
+        // Если в кэше этой игры нет — запрашиваем сеть и сохраняем копию сюда же.
+        return fetch(event.request)
+          .then((networkResponse) => {
+            if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== "basic") {
+              return networkResponse;
+            }
+
+            cache.put(event.request, networkResponse.clone());
+            return networkResponse;
+          })
+          .catch(() => {
+            // Офлайн-фоллбэк также ищем только в кэше IDEA FORGE.
+            if (event.request.headers.get("accept")?.includes("text/html")) {
+              return cache.match("./index.html");
+            }
+          });
+      })
+    )
+  );
+});

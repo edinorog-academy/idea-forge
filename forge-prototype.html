@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <title>IDEA FORGE — Бюро невозможных дел</title>
+  <link rel="icon" type="image/png" href="./assets/idea-forge-lab.png">
+  <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/forge-prototype.css">
+</head>
+<body>
+  <div class="forge-shell">
+    <header class="forge-header">
+      <a class="forge-brand" href="./index.html" aria-label="Вернуться в IDEA FORGE">
+        <span class="forge-brand-mark">IF</span>
+        <span><strong>IDEA FORGE</strong><small>Бюро невозможных дел</small></span>
+      </a>
+      <div class="prototype-label"><span class="pulse-dot"></span> МИССИЯ 01</div>
+      <button class="icon-button" id="restart-button" type="button" title="Начать миссию заново" aria-label="Начать миссию заново">↻</button>
+    </header>
+
+    <main>
+      <section class="mission-card">
+        <div class="mission-copy">
+          <p class="eyebrow">СЕКРЕТНОЕ ДЕЛО · ГОРОД ЧУДЕС</p>
+          <h1>Куда пропали тени?</h1>
+          <p class="mission-description">Завтра Парад теней, а сегодня все тени исчезли! Помоги городу их вернуть. Тени могут быть какими угодно — даже если твоя идея звучит совершенно невероятно.</p>
+          <div class="mission-facts"><span>🕵️ Дело открыто</span><span>💡 Один мир — много решений</span></div>
+        </div>
+        <div class="mission-art-wrap" aria-hidden="true"><div class="character">🦊</div><div class="orbit orbit-one">✦</div><div class="orbit orbit-two">◌</div><span class="art-caption">АГЕНТ ИСКОРКА</span></div>
+      </section>
+
+      <nav class="round-progress" aria-label="Этапы миссии">
+        <div class="progress-step active" id="step-imagine"><span>01</span> Придумай</div><div class="progress-line"></div>
+        <div class="progress-step" id="step-remix"><span>02</span> Перемешай</div><div class="progress-line"></div>
+        <div class="progress-step" id="step-twist"><span>03</span> Измени</div><div class="progress-line"></div>
+        <div class="progress-step" id="step-finish"><span>✦</span> Открой дело</div>
+      </nav>
+
+      <section class="game-layout">
+        <article class="game-panel panel" aria-live="polite">
+          <div class="section-heading"><div><p class="eyebrow" id="phase-eyebrow">ЭТАП 1 · РАЗОГРЕВ ВООБРАЖЕНИЯ</p><h2 id="phase-title">Найди три пути</h2><p class="muted" id="phase-description">Придумай три разных способа вернуть тени. Не оценивай идеи сразу: сначала дай им появиться.</p></div><span class="phase-token" id="phase-token">💭 × 3</span></div>
+
+          <div class="idea-list" id="idea-list">
+            <label class="idea-input-card"><span class="idea-number">01</span><span class="idea-placeholder">А если попробовать…</span><textarea id="idea-1" maxlength="240" placeholder="Напиши первую идею своими словами" aria-label="Первая идея"></textarea></label>
+            <label class="idea-input-card"><span class="idea-number">02</span><span class="idea-placeholder">А если совсем иначе…</span><textarea id="idea-2" maxlength="240" placeholder="Теперь придумай другой путь" aria-label="Вторая идея"></textarea></label>
+            <label class="idea-input-card"><span class="idea-number">03</span><span class="idea-placeholder">А если нарушить правила…</span><textarea id="idea-3" maxlength="240" placeholder="Третья идея может быть самой странной" aria-label="Третья идея"></textarea></label>
+          </div>
+
+          <div id="remix-stage" class="stage-content" hidden>
+            <div class="chosen-idea" id="chosen-idea"></div>
+            <div class="stage-prompt"><span class="prompt-icon">🌀</span><div><b>Карта внезапной связи</b><p>Выбери образ из другой вселенной. Как он изменит твою идею?</p></div></div>
+            <div class="spark-cards" id="spark-cards"></div>
+            <label class="answer-label" for="remix-answer">Новая версия идеи</label>
+            <textarea class="answer-box" id="remix-answer" maxlength="360" placeholder="Соедини свою идею с выбранным образом…"></textarea>
+          </div>
+
+          <div id="twist-stage" class="stage-content" hidden>
+            <div class="chosen-idea" id="remix-recap"></div>
+            <div class="twist-card"><span class="twist-flare">⚡</span><div><p class="eyebrow">ОЙ! НОВОЕ УСЛОВИЕ</p><h3 id="twist-title"></h3><p id="twist-description"></p></div></div>
+            <label class="answer-label" for="evolved-answer">Как теперь изменится твоя идея?</label>
+            <textarea class="answer-box" id="evolved-answer" maxlength="360" placeholder="Сохрани главное, но придумай новый ход…"></textarea>
+          </div>
+
+          <div id="finish-stage" class="stage-content" hidden>
+            <div class="case-opened"><div class="case-stamp">✦</div><p class="eyebrow">ДЕЛО РАСКРЫТО</p><h3>Ты не остановился на первой версии!</h3><p>В креативности важен не один «гениальный» ответ, а путь: исследовать варианты, замечать неожиданные связи и менять замысел.</p></div>
+            <div class="thinking-map" id="thinking-map"></div>
+            <div class="reflection"><b>Что помогло твоей идее вырасти?</b><div class="reflection-options" id="reflection-options"><button type="button" data-reflect="many">У меня было несколько вариантов</button><button type="button" data-reflect="mix">Я соединил далёкие вещи</button><button type="button" data-reflect="change">Новое условие изменило замысел</button></div><p id="reflection-note" aria-live="polite">Выбери мыслительный ход, который пригодится в следующем деле.</p></div>
+            <button class="share-button" id="copy-case" type="button">Скопировать мою искру ✦</button><span class="share-feedback" id="share-feedback" aria-live="polite"></span>
+          </div>
+
+          <div class="workshop-footer" id="workshop-footer"><p class="inline-feedback" id="inline-feedback" aria-live="polite">Заполни три карточки — коротких фраз достаточно.</p><button class="primary-button" id="action-button" type="button" disabled>Показать идеи агенту →</button></div>
+        </article>
+
+        <aside class="side-panel panel">
+          <div class="side-header"><span class="compass-icon">✳</span><div><p class="eyebrow">КОМПАС ИСКОРКИ</p><h2>Три силы идеи</h2></div></div>
+          <div class="skill-row"><span class="skill-symbol">🌈</span><div><b>Разнообразие</b><p>Посмотри на задачу с разных сторон.</p></div></div>
+          <div class="skill-row"><span class="skill-symbol">🔗</span><div><b>Неожиданная связь</b><p>Смешай то, что обычно не встречается.</p></div></div>
+          <div class="skill-row"><span class="skill-symbol">🪄</span><div><b>Гибкость</b><p>Поверни идею, когда правила меняются.</p></div></div>
+          <div class="agent-note"><span>💬</span><p id="agent-note">«Странная идея — это дверь. Заглянем за неё?»</p></div>
+          <p class="model-note">Здесь нет единственного правильного ответа. Игра не оценивает, насколько идея «умная»: важно, какие ходы ты попробовал.</p>
+        </aside>
+      </section>
+      <footer class="prototype-footer"><span>IDEA FORGE · ИГРА ПРО ИДЕИ</span><span>Заметь → смешай → измени</span></footer>
+    </main>
+  </div>
+  <script type="module" src="./js/forge-prototype.js"></script>
+</body>
+</html>

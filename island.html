@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7dd3fc">
+  <title>IDEA FORGE — Остров чудо-штук</title>
+  <link rel="icon" type="image/png" href="./assets/idea-forge-lab.png">
+  <link rel="stylesheet" href="./css/island.css?v=3d3">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand"><span class="brand-mark">IF</span><span><b>IDEA FORGE</b><small>Остров чудо-штук · прототип</small></span></div>
+      <div class="top-actions">
+        <span class="sparks" id="sparks" title="Искры: каждый новый способ и каждое улучшение">✨ 0</span>
+        <button class="chip" id="album-btn" type="button">📒 Альбом</button>
+        <button class="chip" id="level-btn" type="button">⚙️ <span id="level-name">Уровень</span></button>
+      </div>
+    </header>
+
+    <nav class="residents" id="residents" aria-label="Жители острова"></nav>
+
+    <main class="layout">
+      <section class="stage-col">
+        <div class="scene" id="scene" aria-hidden="true"></div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <div class="routes-strip" id="routes-strip"></div>
+      </section>
+
+      <section class="bench-col">
+        <div class="bench">
+          <h2>Мастерская</h2>
+          <p class="hint" id="bench-hint">Возьми предмет и добавь ему чудо-свойство. Потом испытай!</p>
+          <div class="slots">
+            <button class="slot" id="slot-base" type="button" data-slot="base"><span class="slot-label">Предмет</span><span class="slot-body">?</span></button>
+            <span class="plus">+</span>
+            <button class="slot" id="slot-mod1" type="button" data-slot="mod1"><span class="slot-label">Чудо-свойство</span><span class="slot-body">?</span></button>
+            <span class="plus" id="plus2" hidden>+</span>
+            <button class="slot slot-extra" id="slot-mod2" type="button" data-slot="mod2" hidden><span class="slot-label">Улучшение</span><span class="slot-body">?</span></button>
+          </div>
+          <div class="preview" id="preview"></div>
+          <button class="go" id="go-btn" type="button" disabled>Испытать! 🚀</button>
+        </div>
+
+        <div class="tray">
+          <h3>Предметы</h3>
+          <div class="cards" id="bases"></div>
+          <h3>Чудо-свойства</h3>
+          <div class="cards" id="mods"></div>
+        </div>
+      </section>
+    </main>
+
+    <section class="result" id="result" hidden aria-live="polite"></section>
+  </div>
+
+  <div class="overlay" id="level-overlay" hidden>
+    <div class="modal">
+      <h2>Выбери уровень</h2>
+      <p class="muted">Уровень можно поменять в любой момент — найденные способы сохранятся.</p>
+      <div class="levels" id="levels"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="album-overlay" hidden>
+    <div class="modal wide">
+      <div class="modal-head"><h2>📒 Альбом открытий</h2><button class="chip" id="album-close" type="button">✕</button></div>
+      <div id="album-body"></div>
+      <button class="link-danger" id="reset-btn" type="button">Начать остров заново (стереть только прогресс этой игры)</button>
+    </div>
+  </div>
+
+  <script src="./js/island.js?v=3d3"></script>
+</body>
+</html>

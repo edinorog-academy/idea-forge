@@ -1,0 +1,485 @@
+# IDEA FORGE — рендер 3D-картинок для «Острова чудо-штук».
+# Запуск (Blender в фоне, без окна):
+#   blender.exe --background --python tools/render_island_assets.py -- assets/3d [имя1 имя2 ...]
+# Без имён рендерятся все модели. Всё моделируется примитивами, внешних файлов и сети не нужно.
+import bpy, math, random, sys
+from mathutils import Vector, Matrix
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUT = argv[0] if argv else "assets/3d"
+ONLY = set(argv[1:])
+
+def hexc(h):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
+
+mats = {}
+parts = []
+
+def mat(color, rough=0.45, emit=0.0, metal=0.0):
+    key = (color, rough, emit, metal)
+    if key in mats:
+        return mats[key]
+    m = bpy.data.materials.new("m")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color, 1)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    if emit > 0:
+        b.inputs["Emission Color"].default_value = (*color, 1)
+        b.inputs["Emission Strength"].default_value = emit
+    mats[key] = m
+    return m
+
+def fin(o, color, smooth=True, **kw):
+    o.data.materials.append(mat(color, **kw))
+    if smooth and o.type == "MESH":
+        for p in o.data.polygons:
+            p.use_smooth = True
+    parts.append(o)
+    return o
+
+def active():
+    return bpy.context.active_object
+
+def sphere(loc, s, color, rot=(0, 0, 0), seg=32, **kw):
+    if not isinstance(s, (tuple, list)):
+        s = (s, s, s)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1, location=loc, rotation=rot)
+    o = active(); o.scale = s
+    return fin(o, color, **kw)
+
+def cyl(loc, r, h, color, rot=(0, 0, 0), r2=None, verts=32, scale=(1, 1, 1), smooth=True, **kw):
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=h, location=loc, rotation=rot)
+    else:
+        bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=h, location=loc, rotation=rot)
+    o = active(); o.scale = scale
+    return fin(o, color, smooth=smooth, **kw)
+
+def cone_dir(base, d, r, h, color, **kw):
+    d = Vector(d).normalized()
+    bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=r, radius2=0, depth=h, location=Vector(base) + d * h / 2)
+    o = active(); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y")
+    return fin(o, color, **kw)
+
+def box(loc, s, color, rot=(0, 0, 0), bevel=0.05, **kw):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = active(); o.scale = s
+    bpy.ops.object.transform_apply(scale=True)
+    if bevel:
+        m = o.modifiers.new("b", "BEVEL"); m.width = bevel; m.segments = 4
+    return fin(o, color, **kw)
+
+def torus(loc, major, minor, color, rot=(0, 0, 0), **kw):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, location=loc, rotation=rot, major_segments=48, minor_segments=16)
+    return fin(active(), color, **kw)
+
+def tube(points, r, color, **kw):
+    cu = bpy.data.curves.new("c", "CURVE")
+    cu.dimensions = "3D"; cu.bevel_depth = r; cu.bevel_resolution = 4; cu.use_fill_caps = True
+    sp = cu.splines.new("POLY"); sp.points.add(len(points) - 1)
+    for i, p in enumerate(points):
+        sp.points[i].co = (p[0], p[1], p[2], 1)
+    o = bpy.data.objects.new("c", cu)
+    bpy.context.collection.objects.link(o)
+    o.data.materials.append(mat(color, **kw))
+    parts.append(o)
+    return o
+
+def poly(verts, color, thick=0.1, bevel=0.0, **kw):
+    me = bpy.data.meshes.new("p")
+    me.from_pydata(verts, [], [list(range(len(verts)))])
+    me.update()
+    o = bpy.data.objects.new("p", me)
+    bpy.context.collection.objects.link(o)
+    s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = thick; s.offset = 0
+    if bevel:
+        b = o.modifiers.new("b", "BEVEL"); b.width = bevel; b.segments = 3
+    return fin(o, color, **kw)
+
+def eye(loc, r, d, white=(1, 1, 1)):
+    d = Vector(d).normalized()
+    sphere(loc, r, hexc("#ffffff"))
+    p = Vector(loc) + d * r * 0.55
+    sphere(p, r * 0.68, hexc("#1b1b2b"), rough=0.2)
+    sphere(p + d * r * 0.3 + Vector((0, 0, r * 0.28)), r * 0.2, hexc("#ffffff"), emit=1)
+
+def drop(loc, s, color, **kw):
+    sphere(loc, s, color, **kw)
+    cone_dir(Vector(loc) + Vector((0, 0, s * 0.7)), (0, 0, 1), s * 0.62, s * 1.3, color, **kw)
+
+def star_pts(R, r, n=5):
+    pts = []
+    for i in range(n * 2):
+        a = math.pi / 2 + i * math.pi / n
+        rad = R if i % 2 == 0 else r
+        pts.append((rad * math.cos(a), 0, rad * math.sin(a)))
+    return pts
+
+# ---------------- модели: предметы ----------------
+def m_umbrella():
+    cone_dir((0, 0, 0.9), (0, 0, 1), 1.45, 0.9, hexc("#ef476f"), rough=0.4)
+    sphere((0, 0, 1.85), 0.09, hexc("#ffd166"))
+    cyl((0, 0, 0.8), 0.05, 1.6, hexc("#5b4636"))
+    tube([(0.3 * (1 + math.cos(t)), 0, 0.3 * math.sin(t)) for t in [math.pi + i * math.pi / 12 for i in range(13)]], 0.05, hexc("#5b4636"))
+    for i in range(8):
+        a = i * math.pi / 4
+        tube([(0, 0, 1.8), (1.4 * math.cos(a), 1.4 * math.sin(a), 0.92)], 0.025, hexc("#ffd166"))
+
+def m_bucket():
+    cyl((0, 0, 0.6), 0.65, 1.2, hexc("#4cc9f0"), r2=0.9, rough=0.35)
+    cyl((0, 0, 1.19), 0.82, 0.03, hexc("#1d7fa8"))
+    torus((0, 0, 1.2), 0.9, 0.06, hexc("#3aa3c7"))
+    tube([(0.92 * math.cos(t), 0, 1.2 + 0.92 * math.sin(t)) for t in [i * math.pi / 14 for i in range(15)]], 0.045, hexc("#c9d1d9"), metal=0.8, rough=0.25)
+
+def m_balloon():
+    sphere((0, 0, 1.7), (1, 1, 1.18), hexc("#ff4d6d"), rough=0.22)
+    cone_dir((0, 0, 0.55), (0, 0, -1), 0.14, 0.28, hexc("#d6335a"))
+    tube([(0.1 * math.sin(i * 0.8), 0, 0.28 - i * 0.12) for i in range(8)], 0.025, hexc("#f4f1de"))
+    sphere((-0.38, -0.7, 2.25), (0.16, 0.08, 0.28), hexc("#ffffff"), rot=(0, 0.5, 0), emit=1.2)
+
+def m_magnet():
+    pts = [(-0.75, 0, 0.35), (-0.75, 0, 1.3)] + [(0.75 * math.cos(t), 0, 1.3 + 0.75 * math.sin(t)) for t in [math.pi - i * math.pi / 16 for i in range(17)]] + [(0.75, 0, 1.3), (0.75, 0, 0.35)]
+    tube(pts, 0.27, hexc("#e63946"), rough=0.3, metal=0.2)
+    for x in (-0.75, 0.75):
+        cyl((x, 0, 0.3), 0.29, 0.6, hexc("#e8eef2"), metal=0.8, rough=0.25)
+
+def m_dryer():
+    cyl((0, 0, 1.5), 0.72, 1.9, hexc("#ff8fab"), rot=(0, math.pi / 2, 0), rough=0.3)
+    cyl((1.3, 0, 1.5), 0.72, 0.6, hexc("#f4f1ff"), r2=0.52, rot=(0, math.pi / 2, 0))
+    cyl((1.62, 0, 1.5), 0.45, 0.05, hexc("#2b2d42"), rot=(0, math.pi / 2, 0))
+    box((-0.1, 0, 0.55), (0.45, 0.5, 1.3), hexc("#ff6b9a"), rot=(0, 0.22, 0), bevel=0.12)
+    sphere((0, 0, 2.25), (0.16, 0.16, 0.08), hexc("#ffd166"))
+    cyl((-0.95, 0, 1.5), 0.6, 0.12, hexc("#c9ada7"), rot=(0, math.pi / 2, 0))
+
+def m_drum():
+    cyl((0, 0, 0.7), 1.0, 1.1, hexc("#e63946"), rough=0.35)
+    cyl((0, 0, 1.27), 0.96, 0.06, hexc("#fff1e0"), rough=0.6)
+    torus((0, 0, 1.27), 0.99, 0.06, hexc("#c9d1d9"), metal=0.9, rough=0.25)
+    torus((0, 0, 0.15), 0.99, 0.06, hexc("#c9d1d9"), metal=0.9, rough=0.25)
+    for i in range(8):
+        a = i * math.pi / 4
+        box((1.0 * math.cos(a), 1.0 * math.sin(a), 0.7), (0.1, 0.1, 1.0), hexc("#c9d1d9"), rot=(0, 0, a), bevel=0.02, metal=0.9, rough=0.3)
+    for sx, rz in ((-0.3, 0.5), (0.3, -0.5)):
+        cyl((sx * 0.8, -0.1, 1.75), 0.06, 1.3, hexc("#c68b59"), rot=(1.2, 0, rz))
+        sphere((sx * 0.8 + math.sin(rz) * 0.2, -0.1 - 0.55, 1.45), 0.11, hexc("#c68b59"))
+
+def m_torch():
+    cyl((0, 0, 0.8), 0.33, 1.6, hexc("#ffd166"), rough=0.35)
+    for z in (0.35, 0.8, 1.25):
+        torus((0, 0, z), 0.33, 0.035, hexc("#d9a43b"))
+    cyl((0, 0, 1.95), 0.34, 0.7, hexc("#3d405b"), r2=0.68, rough=0.3)
+    cyl((0, 0, 2.31), 0.62, 0.05, hexc("#fffbe0"), emit=6)
+    box((0.35, 0, 0.95), (0.12, 0.2, 0.3), hexc("#ef476f"), bevel=0.04)
+
+def m_pillow():
+    box((0, 0, 0.55), (2.0, 1.55, 0.7), hexc("#b79cff"), bevel=0.33, rough=0.8)
+    sphere((0, 0, 0.92), (0.12, 0.12, 0.05), hexc("#7d5fd6"))
+    for x, y in ((-1.0, -0.78), (1.0, -0.78), (-1.0, 0.78), (1.0, 0.78)):
+        sphere((x, y, 0.55), (0.12, 0.12, 0.12), hexc("#ffd166"))
+
+def m_sprinkler():
+    cyl((0, 0, 0.1), 0.65, 0.2, hexc("#8d99ae"))
+    cyl((0, 0, 0.7), 0.15, 1.2, hexc("#3a86ff"))
+    sphere((0, 0, 1.4), 0.5, hexc("#4cc9f0"), rough=0.25)
+    for i in range(7):
+        a = i * 2 * math.pi / 7
+        cone_dir((0.4 * math.cos(a), 0.4 * math.sin(a), 1.5), (math.cos(a), math.sin(a), 0.7), 0.1, 0.3, hexc("#1d6fb8"))
+        drop((0.95 * math.cos(a), 0.95 * math.sin(a), 1.55 - (i % 3) * 0.2), 0.1, hexc("#7dd3fc"), rough=0.1)
+    tube([(0.6, 0, 0.18), (1.2, 0.2, 0.1), (1.7, -0.1, 0.12)], 0.1, hexc("#3a86ff"))
+
+def m_spring():
+    N = 140; pts = []
+    for i in range(N + 1):
+        t = i / N * 6 * 2 * math.pi
+        pts.append((0.7 * math.cos(t), 0.7 * math.sin(t), 0.3 + 1.9 * i / N))
+    tube(pts, 0.1, hexc("#ff9f1c"), metal=0.6, rough=0.28)
+    cyl((0, 0, 0.18), 0.95, 0.14, hexc("#3d405b"))
+    cyl((0, 0, 2.3), 0.95, 0.14, hexc("#3d405b"))
+
+def m_freezer():
+    box((0, 0, 1.4), (1.6, 1.3, 2.6), hexc("#eaf6ff"), bevel=0.16, rough=0.25)
+    box((0, -0.67, 1.95), (1.45, 0.05, 0.03), hexc("#9ad0ec"), bevel=0.0)
+    box((0.58, -0.7, 2.2), (0.1, 0.1, 0.6), hexc("#8d99ae"), bevel=0.03, metal=0.8, rough=0.3)
+    box((0.58, -0.7, 1.3), (0.1, 0.1, 0.9), hexc("#8d99ae"), bevel=0.03, metal=0.8, rough=0.3)
+    for x in (-0.6, 0.6):
+        cyl((x, 0, 0.05), 0.1, 0.1, hexc("#5c6b7a"))
+    for i, (x, y, z, r) in enumerate([(-0.3, 0, 2.9, 0.2), (0.2, 0.1, 2.88, 0.17), (0.0, -0.2, 3.05, 0.14)]):
+        box((x, y, z), (r * 2, r * 2, r * 2), hexc("#b8ecff"), rot=(0.3, 0.2, 0.5 + i), bevel=0.03, rough=0.05)
+
+# ---------------- модели: чудо-свойства ----------------
+def m_growing():
+    cyl((0, 0, 0.3), 0.6, 0.6, hexc("#c1693c"), r2=0.45)
+    cyl((0, 0, 0.62), 0.58, 0.05, hexc("#5b3a28"))
+    tube([(0, 0, 0.6), (0.05, 0, 1.2), (0, 0.05, 1.8), (-0.05, 0, 2.3)], 0.07, hexc("#3a9d4a"))
+    sphere((0.45, 0, 1.55), (0.5, 0.2, 0.12), hexc("#4ade80"), rot=(0, -0.5, 0), rough=0.4)
+    sphere((-0.45, 0, 2.0), (0.5, 0.2, 0.12), hexc("#4ade80"), rot=(0, 0.5, 0), rough=0.4)
+    sphere((0, 0, 2.45), (0.3, 0.3, 0.2), hexc("#22c55e"))
+
+def m_inflatable():
+    sphere((0, 0, 1.1), 1.0, hexc("#9bdcff"), rough=0.05, emit=0.1)
+    sphere((-0.38, -0.65, 1.6), (0.2, 0.08, 0.32), hexc("#ffffff"), rot=(0, 0.5, 0), emit=1.5)
+    sphere((0.9, -0.2, 0.5), 0.32, hexc("#b7e6ff"), rough=0.05)
+    sphere((-0.85, -0.3, 2.0), 0.2, hexc("#b7e6ff"), rough=0.05)
+
+def m_sticky():
+    sphere((0, 0, 0.8), 0.85, hexc("#ffb703"), rough=0.08)
+    cone_dir((0, 0, 1.25), (0, 0, 1), 0.55, 1.0, hexc("#ffb703"), rough=0.08)
+    cyl((0, 0, 0.05), 1.3, 0.1, hexc("#fb8500"), rough=0.08, scale=(1, 0.9, 1))
+    sphere((-0.35, -0.6, 1.15), (0.14, 0.08, 0.3), hexc("#fff3c4"), rot=(0, 0.5, 0), emit=1.2)
+    drop((1.05, 0.2, 0.28), 0.18, hexc("#ffb703"), rough=0.08)
+
+def m_icy():
+    ic = hexc("#aee9ff")
+    box((0, 0, 1.2), (0.9, 0.9, 1.5), ic, rot=(0, 0, math.pi / 4), bevel=0.03, rough=0.05, emit=0.25)
+    cyl((0, 0, 2.2), 0.64, 0.7, ic, r2=0.0, verts=4, rot=(0, 0, math.pi / 4), rough=0.05, emit=0.25, smooth=False)
+    cyl((0, 0, 0.15), 0.64, 0.4, ic, r2=0.0, verts=4, rot=(math.pi, 0, math.pi / 4), rough=0.05, emit=0.25, smooth=False)
+    for x, y, h in ((-0.9, -0.3, 0.9), (0.85, -0.2, 0.7)):
+        cyl((x, y, h / 2 + 0.1), 0.3, h, ic, r2=0.0, verts=4, rough=0.05, emit=0.25, smooth=False)
+
+def m_singing():
+    pu = hexc("#8338ec")
+    for x in (-0.7, 0.5):
+        sphere((x, 0, 0.35), (0.55, 0.42, 0.38), pu, rot=(0, -0.35, 0), rough=0.3)
+        cyl((x + 0.45, 0, 1.55), 0.07, 2.4, pu)
+    box((0.25, 0, 2.7), (1.4, 0.16, 0.34), pu, rot=(0, -0.12, 0), bevel=0.05)
+    sphere((-0.85, -0.2, 0.55), (0.1, 0.05, 0.05), hexc("#ffffff"), emit=1.5)
+
+def m_glowing():
+    poly(star_pts(1.3, 0.55), hexc("#ffe14d"), thick=0.45, bevel=0.1, rough=0.25, emit=3.0)
+    for x, z, r in ((1.2, 1.0, 0.1), (-1.25, -0.9, 0.12), (-1.0, 1.1, 0.08)):
+        sphere((x, 0, z), r, hexc("#fff7b0"), emit=4)
+
+def m_bouncy():
+    sphere((0, 0, 1.0), 1.0, hexc("#ff4d6d"), rough=0.2)
+    torus((0, 0, 1.0), 1.0, 0.07, hexc("#ffffff"), rot=(math.pi / 2, 0, 0))
+    torus((0, 0, 1.0), 1.0, 0.07, hexc("#ffffff"), rot=(math.pi / 2, 0, math.pi / 2))
+    cyl((0, 0, 0.0), 0.9, 0.04, hexc("#8d99ae"), scale=(1, 0.5, 1))
+    for k in range(3):
+        tube([(1.15 + k * 0.0, 0, 0.9 + k * 0.5), (1.5, 0, 1.2 + k * 0.5)], 0.04, hexc("#ffd166"))
+
+def m_whirling():
+    cols = ["#9be7ff", "#6cc3ec", "#9be7ff", "#6cc3ec", "#9be7ff", "#6cc3ec", "#9be7ff"]
+    for i in range(7):
+        torus((0.08 * math.sin(i), 0, 0.2 + i * 0.36), 0.25 + i * 0.16, 0.13, hexc(cols[i]), rough=0.3)
+    sphere((0.5, -0.9, 2.6), 0.12, hexc("#ffffff"), emit=1.5)
+
+# ---------------- модели: жители ----------------
+def m_hedgehog():
+    random.seed(3)
+    BR, FACE, SP = hexc("#9a6b45"), hexc("#f3d2a8"), hexc("#4e3322")
+    sphere((0, 0, 0.9), (1.25, 1.0, 0.95), BR)
+    n = 0
+    while n < 150:
+        d = Vector((random.uniform(-1, 0.25), random.uniform(-1, 1), random.uniform(-0.15, 1)))
+        if d.length < 0.2:
+            continue
+        d.normalize()
+        p = Vector((d.x * 1.2, d.y * 0.95, 0.9 + d.z * 0.9))
+        cone_dir(p, d, 0.11, 0.42, SP if n % 3 else hexc("#6b4630"))
+        n += 1
+    sphere((1.0, 0, 0.75), (0.65, 0.58, 0.52), FACE)
+    sphere((1.62, 0, 0.7), (0.2, 0.2, 0.17), hexc("#2b2d42"), rough=0.2)
+    for s in (-1, 1):
+        eye((1.35, 0.27 * s, 1.0), 0.12, (1, 0.25 * s, 0))
+        sphere((1.3, 0.42 * s, 0.7), (0.12, 0.08, 0.09), hexc("#ff9aa2"))
+        sphere((0.85, 0.42 * s, 1.3), (0.15, 0.12, 0.17), FACE)
+        sphere((0.55, 0.5 * s, 0.13), (0.28, 0.17, 0.13), FACE)
+        sphere((-0.5, 0.5 * s, 0.13), (0.28, 0.17, 0.13), FACE)
+
+def m_snowman():
+    W = hexc("#f4fbff")
+    sphere((0, 0, 1.0), 1.0, W, rough=0.7); sphere((0, 0, 2.4), 0.75, W, rough=0.7); sphere((0, 0, 3.4), 0.56, W, rough=0.7)
+    cone_dir((0, -0.5, 3.35), (0, -1, -0.12), 0.1, 0.55, hexc("#ff8c1a"))
+    for s in (-1, 1):
+        eye((0.21 * s, -0.46, 3.55), 0.09, (0, -1, 0))
+        sphere((0.34 * s, -0.5, 3.3), (0.1, 0.05, 0.07), hexc("#ff9aa2"))
+        tube([(0.5 * s, -0.4, 2.5), (0.95 * s, -0.4, 2.9), (1.25 * s, -0.4, 3.35)], 0.05, hexc("#6b4630"))
+    for i in range(7):
+        a = math.pi * 1.1 + i * 0.2
+        sphere((0.18 * math.cos(a * 1.7) * 0.0 + (i - 3) * 0.075, -0.53 + 0.0, 3.2 - 0.07 * (1 - abs(i - 3) / 3.0) * 0.0 - 0.1 * (1 - ((i - 3) / 3.0) ** 2) + 0.05), 0.03, hexc("#2b2d42"))
+    for z, y in ((2.7, -0.72), (2.4, -0.75), (2.1, -0.72)):
+        sphere((0, y, z), 0.07, hexc("#2b2d42"))
+    torus((0, 0, 2.9), 0.5, 0.15, hexc("#ef476f"), rough=0.8)
+    box((0.35, -0.45, 2.55), (0.22, 0.12, 0.7), hexc("#ef476f"), rot=(0.2, 0, 0.1), bevel=0.04, rough=0.8)
+    # панама и очки — пляжный снеговик
+    cyl((0, 0, 3.85), 0.7, 0.06, hexc("#ffd166"), rough=0.7)
+    cyl((0, 0, 4.05), 0.38, 0.4, hexc("#ffd166"), rough=0.7)
+    torus((0, 0, 3.97), 0.39, 0.05, hexc("#ef476f"))
+
+def m_seal():
+    G, L = hexc("#7f93a8"), hexc("#e9eef2")
+    sphere((0, 0, 0.8), (1.6, 0.95, 0.85), G, rough=0.4)
+    sphere((0.35, 0, 0.55), (1.2, 0.8, 0.55), L, rough=0.5)
+    sphere((1.25, 0, 1.35), (0.62, 0.58, 0.55), G, rough=0.4)
+    sphere((1.62, 0, 1.2), (0.3, 0.32, 0.26), L)
+    sphere((1.88, 0, 1.28), (0.1, 0.12, 0.09), hexc("#2b2d42"), rough=0.2)
+    for s in (-1, 1):
+        eye((1.55, 0.3 * s, 1.55), 0.13, (1, 0.3 * s, 0))
+        sphere((0.8, 0.85 * s, 0.45), (0.42, 0.16, 0.12), G, rot=(0, 0, 0.5 * s))
+        sphere((-1.7, 0.3 * s, 0.45), (0.42, 0.2, 0.08), G, rot=(0, 0, 0.5 * s))
+        for k in (-1, 0, 1):
+            tube([(1.8, 0.18 * s, 1.18 + k * 0.05), (1.95, 0.55 * s, 1.2 + k * 0.12)], 0.012, hexc("#ffffff"))
+    sphere((-1.4, 0, 0.35), (0.35, 0.3, 0.22), G)
+
+# ---------------- модели: декорации ----------------
+def m_apple():
+    sphere((0, 0, 0.9), (1.0, 1.0, 0.9), hexc("#ef233c"), rough=0.2)
+    sphere((0, 0, 1.0), (0.25, 0.25, 0.1), hexc("#c1121f"))
+    tube([(0, 0, 1.7), (0.05, 0, 1.95), (0.15, 0, 2.15)], 0.06, hexc("#5b3a28"))
+    sphere((0.4, 0, 2.0), (0.38, 0.16, 0.08), hexc("#3fbf5f"), rot=(0, -0.5, 0))
+    sphere((-0.35, -0.7, 1.3), (0.14, 0.06, 0.28), hexc("#ffffff"), rot=(0, 0.4, 0), emit=1.2)
+
+def m_tree():
+    cyl((0, 0, 1.3), 0.45, 2.6, hexc("#8a5a3c"), r2=0.3)
+    for x, y, z, r, c in ((0, 0, 3.3, 1.5, "#3fbf5f"), (-1.0, 0.1, 2.9, 1.1, "#35a853"), (1.0, -0.1, 3.0, 1.15, "#4ccf6d"), (0.1, 0.1, 4.3, 1.05, "#44c466")):
+        sphere((x, y, z), r, hexc(c), rough=0.7)
+
+def m_boat(hull="#ef476f", sail="#fff6dd"):
+    box((0, 0, 0.35), (2.2, 0.9, 0.5), hexc(hull), bevel=0.2, rough=0.35)
+    box((0, -0.46, 0.5), (2.0, 0.04, 0.1), hexc("#fff6dd"), bevel=0.0)
+    cyl((0, 0, 1.4), 0.05, 2.2, hexc("#5b3a28"))
+    poly([(0.08, 0, 0.7), (1.0, 0, 0.7), (0.08, 0, 2.4)], hexc(sail), thick=0.06, rough=0.7)
+    poly([(-0.08, 0, 0.8), (-0.8, 0, 0.8), (-0.08, 0, 2.0)], hexc(hull), thick=0.06, rough=0.7)
+    sphere((0, 0, 2.55), 0.09, hexc("#ffd166"))
+
+def m_sun():
+    sphere((0, 0, 0), 1.0, hexc("#ffd23f"), emit=2.2, rough=0.5)
+    for i in range(12):
+        a = i * math.pi / 6
+        cone_dir((1.15 * math.cos(a), 0, 1.15 * math.sin(a)), (math.cos(a), 0, math.sin(a)), 0.2, 0.7, hexc("#ffb703"), emit=1.5)
+    for s in (-1, 1):
+        sphere((0.35 * s, -0.95, 0.2), (0.1, 0.05, 0.14), hexc("#7a3e00"))
+    tube([(-0.3 + 0.6 * i / 8, -0.97, -0.25 - 0.14 * math.sin(i / 8 * math.pi)) for i in range(9)], 0.04, hexc("#7a3e00"))
+
+# ---------------- «острова-диорамы» ----------------
+def m_ground_hill():
+    cyl((0, 0, -0.4), 1, 0.8, hexc("#8a5a3c"), verts=64, scale=(3.2, 0.95, 1))
+    cyl((0, 0, 0.05), 1, 0.3, hexc("#5fd068"), verts=64, scale=(3.25, 0.98, 1), rough=0.8)
+    random.seed(5)
+    for i in range(9):
+        sphere((random.uniform(-2.7, 2.7), random.uniform(-0.6, 0.6), 0.2), (random.uniform(.3, .6), random.uniform(.2, .35), 0.12), hexc("#74dd7b"), rough=0.8)
+    for i in range(14):
+        x, y = random.uniform(-2.9, 2.9), random.uniform(-0.75, 0.75)
+        sphere((x, y, 0.32), 0.07, hexc(random.choice(["#ffd166", "#ff8fab", "#ffffff", "#c77dff"])))
+
+def m_ground_beach():
+    cyl((0, 0, -0.45), 1, 0.2, hexc("#7fd0ee"), verts=64, scale=(3.45, 1.0, 1), rough=0.15)
+    cyl((0, 0, -0.33), 1, 0.07, hexc("#ffffff"), verts=64, scale=(3.28, 0.97, 1), rough=0.8)
+    cyl((0, 0, -0.15), 1, 0.4, hexc("#e8c97a"), verts=64, scale=(3.15, 0.9, 1), rough=0.9)
+    cyl((0, 0, 0.08), 1, 0.12, hexc("#f6dea0"), verts=64, scale=(3.1, 0.88, 1), rough=0.9)
+    random.seed(8)
+    for i in range(12):
+        sphere((random.uniform(-2.6, 2.6), random.uniform(-0.6, 0.6), 0.16), (random.uniform(.1, .2), random.uniform(.08, .14), .06), hexc(random.choice(["#d9b25a", "#c9ada7", "#fff1e0"])))
+
+def m_ground_pier():
+    random.seed(11)
+    for x in (-2.7, -0.9, 0.9, 2.7):
+        for y in (-0.55, 0.55):
+            cyl((x, y, -0.5), 0.14, 1.2, hexc("#4a3426"))
+    for i in range(9):
+        shade = ["#b9854f", "#a8743f", "#c4925a"][i % 3]
+        box((-2.9 + i * 0.725, 0, 0.0), (0.68, 1.55, 0.2), hexc(shade), bevel=0.05, rough=0.8)
+    for x in (-3.1, 3.1):
+        cyl((x, -0.75, 0.55), 0.1, 1.0, hexc("#5b4636"))
+    tube([(-3.1, -0.75, 0.9), (0, -0.75, 0.62), (3.1, -0.75, 0.9)], 0.04, hexc("#f4f1de"))
+
+# имя -> (функция, размер, ортомасштаб, возвышение камеры, нормировать, поворот)
+def spec(fn, w=320, h=320, ortho=3.5, elev=62, norm=True, rz=-28):
+    return dict(fn=fn, w=w, h=h, ortho=ortho, elev=elev, norm=norm, rz=rz)
+
+MODELS = {}
+ELEV = dict(umbrella=22, bucket=35, balloon=12, magnet=18, dryer=25, drum=35, torch=22, pillow=40, sprinkler=28, spring=22, freezer=18)
+for n in ["umbrella", "bucket", "balloon", "magnet", "dryer", "drum", "torch", "pillow", "sprinkler", "spring", "freezer"]:
+    MODELS["base_" + n] = spec(globals()["m_" + n], ortho=3.0, elev=ELEV[n])
+for n in ["growing", "inflatable", "sticky", "icy", "singing", "glowing", "bouncy", "whirling"]:
+    MODELS["mod_" + n] = spec(globals()["m_" + n], ortho=3.0, elev=(8 if n in ("glowing", "singing") else 24), rz=-12)
+MODELS["res_hedgehog"] = spec(m_hedgehog, 400, 360, 3.0, 28, True, -30)
+MODELS["res_snowman"] = spec(m_snowman, 360, 440, 3.3, 14, True, 8)
+MODELS["res_seal"] = spec(m_seal, 440, 340, 3.0, 26, True, -32)
+MODELS["prop_apple"] = spec(m_apple, 200, 200, 3.0, 20, True, 0)
+MODELS["prop_tree"] = spec(m_tree, 420, 460, 3.2, 18, True, 0)
+MODELS["prop_sun"] = spec(m_sun, 300, 300, 3.0, 0, True, 0)
+MODELS["prop_boat_red"] = spec(lambda: m_boat("#ef476f"), 300, 280, 3.0, 22, True, -22)
+MODELS["prop_boat_yellow"] = spec(lambda: m_boat("#ffb703", "#e8f6ff"), 300, 280, 3.0, 22, True, 22)
+MODELS["fx_star"] = spec(m_glowing, 160, 160, 3.0, 0, True, 0)
+MODELS["ground_hill"] = spec(m_ground_hill, 1200, 380, 8.3, 52, False, 0)
+MODELS["ground_beach"] = spec(m_ground_beach, 1200, 380, 8.5, 52, False, 0)
+MODELS["ground_pier"] = spec(m_ground_pier, 1200, 380, 8.3, 52, False, 0)
+
+# ---------------- рендер ----------------
+def setup_scene(sp):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mats.clear(); parts.clear()
+    sc = bpy.context.scene
+    for eng in ("CYCLES",):  # Eevee падает на некоторых видеодрайверах; Cycles на CPU надёжнее
+        try:
+            sc.render.engine = eng
+            break
+        except TypeError:
+            continue
+    sc.render.resolution_x, sc.render.resolution_y = sp["w"], sp["h"]
+    sc.render.resolution_percentage = 100
+    sc.render.film_transparent = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.view_settings.view_transform = "Standard"
+    try:
+        sc.eevee.taa_render_samples = 48
+    except Exception:
+        pass
+    if sc.render.engine == "CYCLES":
+        sc.cycles.device = "CPU"; sc.cycles.samples = 40; sc.cycles.use_denoising = True
+    w = bpy.data.worlds.new("w"); sc.world = w
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (0.85, 0.9, 1, 1); bg.inputs["Strength"].default_value = 0.6
+    return sc
+
+def render(name, sp):
+    sc = setup_scene(sp)
+    sp["fn"]()
+    bpy.context.view_layer.update()
+    root = bpy.data.objects.new("root", None); bpy.context.collection.objects.link(root)
+    for o in parts:
+        o.parent = root
+    dg = bpy.context.evaluated_depsgraph_get()
+    lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9))
+    for o in parts:
+        ev = o.evaluated_get(dg)
+        for c in ev.bound_box:
+            v = o.matrix_world @ Vector(c)
+            lo = Vector(map(min, lo, v)); hi = Vector(map(max, hi, v))
+    center = (lo + hi) / 2
+    if sp["norm"]:
+        k = 2.2 / max(hi - lo)
+        root.matrix_world = Matrix.Rotation(math.radians(sp["rz"]), 4, "Z") @ Matrix.Scale(k, 4) @ Matrix.Translation(-center)
+    cam_d = bpy.data.cameras.new("cam"); cam_d.type = "ORTHO"; cam_d.ortho_scale = sp["ortho"]
+    cam = bpy.data.objects.new("cam", cam_d); bpy.context.collection.objects.link(cam)
+    e = math.radians(sp["elev"])
+    cam.location = (0, -9 * math.cos(e), 9 * math.sin(e))
+    cam.rotation_euler = (math.pi / 2 - e, 0, 0)
+    sc.camera = cam
+    sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 2.4; sun.angle = math.radians(12)
+    so = bpy.data.objects.new("sun", sun); bpy.context.collection.objects.link(so)
+    so.rotation_euler = (math.radians(48), 0, math.radians(28))
+    fill = bpy.data.lights.new("fill", "AREA"); fill.energy = 260; fill.size = 6; fill.color = (0.75, 0.85, 1)
+    fo = bpy.data.objects.new("fill", fill); bpy.context.collection.objects.link(fo)
+    fo.location = (-5, -5, 3); fo.rotation_euler = (math.radians(65), 0, math.radians(-45))
+    sc.render.filepath = f"{OUT}/{name}.png"
+    bpy.ops.render.render(write_still=True)
+    print("RENDERED", name)
+
+for name, sp in MODELS.items():
+    if ONLY and name not in ONLY:
+        continue
+    try:
+        render(name, dict(sp))
+    except Exception as ex:
+        print("FAILED", name, repr(ex))

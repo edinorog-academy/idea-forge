@@ -1,0 +1,51 @@
+/* D:\CreativeTrainer\css\theme.css */
+/* Палитра высокотехнологичной лаборатории изобретателя */
+
+:root {
+  /* Базовые цвета фона и поверхностей */
+  --bg-deep: #0a0d14;
+  --bg-surface: #121722;
+  --bg-surface-elevated: #1a2233;
+  --bg-card: rgba(22, 29, 45, 0.85);
+  --bg-card-border: rgba(255, 255, 255, 0.08);
+
+  /* Текст */
+  --text-main: #f0f4fc;
+  --text-secondary: #9aa8c2;
+  --text-muted: #5e6f8d;
+
+  /* Неоновые акценты режимов */
+  /* Обычный (Изумруд) */
+  --accent-normal: #10b981;
+  --accent-normal-glow: rgba(16, 185, 129, 0.25);
+  --accent-normal-bg: rgba(16, 185, 129, 0.12);
+
+  /* Турбо (Янтарь) */
+  --accent-turbo: #f59e0b;
+  --accent-turbo-glow: rgba(245, 158, 11, 0.3);
+  --accent-turbo-bg: rgba(245, 158, 11, 0.12);
+
+  /* Турбо2 (Пурпур / Рубин) */
+  --accent-turbo2: #ec4899;
+  --accent-turbo2-glow: rgba(236, 72, 153, 0.35);
+  --accent-turbo2-bg: rgba(236, 72, 153, 0.14);
+
+  /* Общий технологичный синий / кибер-циан */
+  --cyan-accent: #06b6d4;
+  --cyan-glow: rgba(6, 182, 212, 0.25);
+
+  /* Градиенты */
+  --grad-primary: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+  --grad-turbo: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+  --grad-turbo2: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+
+  /* Радиусы и тени */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+
+  /* Переходы */
+  --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
