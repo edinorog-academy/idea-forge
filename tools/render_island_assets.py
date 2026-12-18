@@ -387,6 +387,160 @@ def m_ground_pier():
         cyl((x, -0.75, 0.55), 0.1, 1.0, hexc("#5b4636"))
     tube([(-3.1, -0.75, 0.9), (0, -0.75, 0.62), (3.1, -0.75, 0.9)], 0.04, hexc("#f4f1de"))
 
+
+# ---------------- новые предметы ----------------
+def m_rope():
+    for i in range(4):
+        torus((0.03 * i, 0, 0.16 + i * 0.27), 0.9, 0.15, hexc("#d9b26f"), rough=0.9)
+    tube([(0.9, 0, 1.0), (1.4, -0.3, 0.6), (1.8, -0.1, 0.15), (2.2, 0.2, 0.15)], 0.15, hexc("#d9b26f"), rough=0.9)
+    sphere((2.25, 0.2, 0.2), 0.2, hexc("#c49a55"), rough=0.9)
+
+def m_sponge():
+    box((0, 0, 0.55), (1.9, 1.2, 1.0), hexc("#ffd84d"), bevel=0.28, rough=0.95)
+    box((0, 0, 1.12), (1.9, 1.2, 0.28), hexc("#2fbf71"), bevel=0.1, rough=0.95)
+    random.seed(21)
+    for i in range(9):
+        sphere((random.uniform(-0.7, 0.7), -0.6, random.uniform(0.25, 0.9)), (0.13, 0.07, 0.13), hexc("#d9a400"))
+    drop((1.15, -0.2, 0.1), 0.14, hexc("#7dd3fc"), rough=0.1)
+
+def m_trampoline():
+    torus((0, 0, 1.0), 1.45, 0.11, hexc("#ef476f"), rough=0.3)
+    cyl((0, 0, 1.0), 1.43, 0.05, hexc("#3a86ff"), rough=0.6)
+    torus((0, 0, 1.0), 0.8, 0.04, hexc("#ffffff"))
+    for x, y in ((1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)):
+        cyl((x, y, 0.5), 0.07, 1.0, hexc("#8d99ae"), metal=0.7, rough=0.3)
+        sphere((x, y, 0.02), (0.16, 0.16, 0.06), hexc("#3d405b"))
+
+def m_musicbox():
+    box((0, 0, 0.5), (1.9, 1.2, 0.9), hexc("#b5651d"), bevel=0.1, rough=0.5)
+    box((0, 0.62, 1.25), (1.9, 0.09, 0.9), hexc("#c9792a"), rot=(-0.35, 0, 0), bevel=0.04, rough=0.5)
+    box((0, 0, 0.99), (1.5, 0.7, 0.05), hexc("#ffd166"), bevel=0.02, metal=0.9, rough=0.3)
+    for i in range(7):
+        box((-0.6 + i * 0.2, -0.05, 1.04), (0.07, 0.5, 0.04), hexc("#fff1b0"), bevel=0.0, metal=0.9, rough=0.3)
+    tube([(0.95, 0, 0.5), (1.3, 0, 0.5), (1.3, -0.3, 0.5)], 0.05, hexc("#8d99ae"), metal=0.8)
+    sphere((1.3, -0.32, 0.5), 0.12, hexc("#ffd166"), metal=0.8, rough=0.3)
+    sphere((-0.3, 0, 1.55), (0.12, 0.1, 0.1), hexc("#8338ec"))
+    cyl((-0.2, 0, 1.8), 0.025, 0.55, hexc("#8338ec"))
+
+def m_tent():
+    cyl((0, 0, 0.62), 1.25, 2.0, hexc("#ff9f1c"), rot=(0, -math.pi / 2, 0), verts=3, smooth=False, rough=0.8)
+    poly([(-0.42, -1.03, 0.0), (0.42, -1.03, 0.0), (0.0, -1.03, 0.85)], hexc("#3d2b1f"), thick=0.04)
+    tube([(0, 0, 1.8), (0, 0, 2.5)], 0.03, hexc("#5b4636"))
+    poly([(0, 0, 2.5), (0.6, 0, 2.3), (0, 0, 2.1)], hexc("#ef476f"), thick=0.03)
+    for x in (-0.9, 0.9):
+        tube([(x, -1.0, 0.1), (x * 1.5, -1.6, 0.02)], 0.025, hexc("#f4f1de"))
+
+# ---------------- новые чудо-свойства ----------------
+def m_fluffy():
+    random.seed(4)
+    sphere((0, 0, 1.0), 0.95, hexc("#ffd6e8"), rough=1.0)
+    for i in range(90):
+        d = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))).normalized()
+        sphere(Vector((0, 0, 1.0)) + d * 0.82, 0.3, hexc(random.choice(["#ffe3ef", "#ffcfe3", "#fff0f6"])), rough=1.0, seg=12)
+
+def m_magnetic():
+    pts = [(-0.7, 0, 0.55), (-0.7, 0, 1.3)] + [(0.7 * math.cos(t), 0, 1.3 + 0.7 * math.sin(t)) for t in [math.pi - i * math.pi / 14 for i in range(15)]] + [(0.7, 0, 1.3), (0.7, 0, 0.55)]
+    tube(pts, 0.25, hexc("#3a86ff"), rough=0.3, metal=0.2)
+    for x in (-0.7, 0.7):
+        cyl((x, 0, 0.45), 0.27, 0.5, hexc("#e8eef2"), metal=0.8, rough=0.25)
+    for k, w in enumerate((0.0, 0.25)):
+        tube([(-0.7, w, 0.2), (-0.45, w, -0.35), (0, w, -0.55), (0.45, w, -0.35), (0.7, w, 0.2)], 0.03, hexc("#bde0ff"), emit=2)
+
+def m_moon():
+    R, r, cx = 1.0, 0.85, 0.45
+    xi = (R * R - r * r + cx * cx) / (2 * cx); zi = math.sqrt(R * R - xi * xi)
+    a0 = math.atan2(zi, xi)
+    pts = []
+    for i in range(31):
+        a = a0 + (2 * math.pi - 2 * a0) * i / 30
+        pts.append((R * math.cos(a), 0, 1.2 + R * math.sin(a)))
+    b0 = math.atan2(zi, xi - cx)
+    for i in range(31):
+        a = (2 * math.pi - b0) - (2 * math.pi - 2 * b0) * i / 30
+        pts.append((cx + r * math.cos(a), 0, 1.2 + r * math.sin(a)))
+    poly(pts, hexc("#ffe27a"), thick=0.5, bevel=0.1, rough=0.4, emit=1.3)
+    for x, z, rr in ((0.9, 2.2, 0.1), (1.1, 0.4, 0.08), (0.4, 2.55, 0.06)):
+        sphere((x, 0, z), rr, hexc("#fff7b0"), emit=4)
+
+def m_floating():
+    torus((0, 0, 1.0), 1.0, 0.38, hexc("#ef476f"), rot=(math.pi / 2, 0, 0), rough=0.35)
+    for i in range(4):
+        a = i * math.pi / 2 + math.pi / 4
+        box((math.cos(a), 0, 1.0 + math.sin(a)), (0.5, 0.82, 0.82), hexc("#ffffff"), rot=(0, -(a + math.pi / 2), 0), bevel=0.1, rough=0.35)
+    tube([(math.cos(a) * 1.4, 0, 1.0 + math.sin(a) * 1.4) for a in [i * 2 * math.pi / 24 for i in range(25)]], 0.025, hexc("#f4f1de"))
+
+# ---------------- новые жители и декорации ----------------
+def m_penguin():
+    D, W, O = hexc("#20304f"), hexc("#ffffff"), hexc("#ff9f1c")
+    sphere((0, 0, 1.15), (0.85, 0.75, 1.15), D)
+    sphere((0, -0.3, 1.05), (0.64, 0.5, 0.95), W)
+    sphere((0, -0.02, 2.3), (0.62, 0.56, 0.56), D)
+    sphere((0, -0.3, 2.25), (0.42, 0.3, 0.38), W)
+    cone_dir((0, -0.55, 2.2), (0, -1, -0.15), 0.13, 0.4, O)
+    for s in (-1, 1):
+        eye((0.22 * s, -0.5, 2.4), 0.1, (0, -1, 0))
+        sphere((0.86 * s, -0.05, 1.15), (0.13, 0.3, 0.55), D, rot=(0, 0.35 * s, 0))
+        sphere((0.3 * s, -0.4, 0.06), (0.3, 0.42, 0.1), O)
+        sphere((0.36 * s, -0.55, 2.15), (0.1, 0.06, 0.07), hexc("#ff9aa2"))
+    torus((0, -0.02, 1.8), 0.5, 0.12, hexc("#3fbf5f"), rough=0.8)
+    box((0.3, -0.45, 1.5), (0.2, 0.1, 0.55), hexc("#3fbf5f"), rot=(0.1, 0, 0.1), bevel=0.04, rough=0.8)
+
+def m_bear():
+    B, L = hexc("#8b5a3c"), hexc("#d9a77a")
+    sphere((0, 0, 1.0), (1.0, 0.9, 1.0), B)
+    sphere((0, -0.55, 0.95), (0.66, 0.4, 0.75), L)
+    sphere((0, -0.05, 2.3), (0.82, 0.74, 0.7), B)
+    sphere((0, -0.68, 2.15), (0.36, 0.3, 0.27), hexc("#e8c39a"))
+    sphere((0, -0.93, 2.25), (0.11, 0.08, 0.08), hexc("#2b2d42"), rough=0.2)
+    for s in (-1, 1):
+        sphere((0.62 * s, 0.0, 2.9), 0.26, B); sphere((0.62 * s, -0.1, 2.9), 0.14, L)
+        tube([(0.18 * s + x, -0.66, 2.42 - 0.06 * math.sin((x + 0.1) / 0.2 * math.pi)) for x in (-0.1, -0.05, 0, 0.05, 0.1)] if False else [(0.3 * s - 0.1, -0.64, 2.42), (0.3 * s, -0.66, 2.36), (0.3 * s + 0.1, -0.64, 2.42)], 0.03, hexc("#2b2d42"))
+        sphere((1.0 * s, -0.25, 1.05), (0.3, 0.3, 0.56), B)
+        sphere((0.58 * s, -0.75, 0.2), (0.4, 0.55, 0.3), B)
+        sphere((0.58 * s, -1.05, 0.2), (0.22, 0.16, 0.2), L)
+    cone_dir((0, 0.05, 2.85), (0.25, 0.2, 1), 0.5, 1.0, hexc("#3a86ff"))
+    sphere((0.35, 0.3, 3.8), 0.17, hexc("#ffffff"), rough=1.0)
+
+def m_mole():
+    G, P = hexc("#6b6785"), hexc("#ff9aa2")
+    sphere((0, 0, 0.95), (0.95, 0.85, 0.9), G, rough=0.8)
+    sphere((0, -0.3, 1.25), (0.7, 0.6, 0.6), G, rough=0.8)
+    cone_dir((0, -0.72, 1.2), (0, -1, -0.12), 0.26, 0.55, P)
+    sphere((0, -1.28, 1.12), 0.15, P)
+    for s in (-1, 1):
+        eye((0.28 * s, -0.66, 1.55), 0.07, (0, -1, 0))
+        sphere((0.85 * s, -0.5, 0.5), (0.4, 0.2, 0.3), P)
+        for k in (-1, 0, 1):
+            cone_dir((0.85 * s + 0.16 * k, -0.68, 0.48), (0.2 * k, -1, -0.1), 0.06, 0.28, hexc("#fff1e0"))
+        sphere((0.35 * s, -0.3, 0.1), (0.3, 0.4, 0.1), P)
+    sphere((0, -0.2, 1.88), (0.6, 0.55, 0.32), hexc("#ffd23f"))
+    cyl((0, -0.3, 1.74), 0.78, 0.06, hexc("#ffd23f"), scale=(1, 0.9, 1))
+    sphere((0, -0.75, 1.9), (0.14, 0.08, 0.1), hexc("#fff7b0"), emit=2)
+
+def m_igloo():
+    cyl((0, 0, -0.55), 1.9, 1.3, hexc("#f4fbff"), scale=(1, 0.9, 1), rough=0.6)
+    sphere((0, 0, 0.1), (1.4, 1.3, 1.15), hexc("#ffffff"), rough=0.5)
+    for z in (0.45, 0.9):
+        torus((0, 0, z), 1.28 * math.sqrt(max(0.05, 1 - ((z - 0.1) / 1.15) ** 2)), 0.02, hexc("#bfe3f5"))
+    cyl((0, -1.25, 0.32), 0.5, 1.0, hexc("#ffffff"), rot=(math.pi / 2, 0, 0), rough=0.5)
+    cyl((0, -1.76, 0.3), 0.36, 0.04, hexc("#2b3a55"), rot=(math.pi / 2, 0, 0))
+
+def m_cloud():
+    W = hexc("#eef4fb")
+    for x, z, r in ((-1.0, 1.4, 0.7), (-0.3, 1.8, 0.9), (0.5, 1.9, 0.85), (1.1, 1.5, 0.65), (0.0, 1.35, 0.9)):
+        sphere((x, 0, z), r, W, rough=0.9)
+    for x, z in ((-0.9, 0.5), (-0.2, 0.1), (0.5, 0.45), (1.0, -0.1), (0.1, -0.5)):
+        drop((x, 0.0, z), 0.09, hexc("#5cb8ff"), rough=0.1)
+
+def m_ground_floe():
+    cyl((0, 0, -0.45), 1, 0.2, hexc("#6ec1e4"), verts=64, scale=(3.45, 1.0, 1), rough=0.15)
+    cyl((0, 0, -0.33), 1, 0.07, hexc("#ffffff"), verts=64, scale=(3.3, 0.97, 1), rough=0.8)
+    cyl((0, 0, -0.1), 1, 0.45, hexc("#bfe8ff"), verts=64, scale=(3.1, 0.9, 1), rough=0.2)
+    cyl((0, 0, 0.14), 1, 0.12, hexc("#f4fbff"), verts=64, scale=(3.05, 0.88, 1), rough=0.6)
+    random.seed(13)
+    for i in range(7):
+        sphere((random.uniform(-2.5, 2.5), random.uniform(-0.55, 0.55), 0.2), (random.uniform(.25, .5), random.uniform(.15, .3), .1), hexc("#ffffff"), rough=0.5)
+
 # имя -> (функция, размер, ортомасштаб, возвышение камеры, нормировать, поворот)
 def spec(fn, w=320, h=320, ortho=3.5, elev=62, norm=True, rz=-28):
     return dict(fn=fn, w=w, h=h, ortho=ortho, elev=elev, norm=norm, rz=rz)
@@ -409,6 +563,21 @@ MODELS["fx_star"] = spec(m_glowing, 160, 160, 3.0, 0, True, 0)
 MODELS["ground_hill"] = spec(m_ground_hill, 1200, 380, 8.3, 52, False, 0)
 MODELS["ground_beach"] = spec(m_ground_beach, 1200, 380, 8.5, 52, False, 0)
 MODELS["ground_pier"] = spec(m_ground_pier, 1200, 380, 8.3, 52, False, 0)
+
+
+for n, e in (("rope", 28), ("sponge", 28), ("trampoline", 30), ("musicbox", 28), ("tent", 22)):
+    MODELS["base_" + n] = spec(globals()["m_" + n], ortho=3.0, elev=e)
+MODELS["mod_fluffy"] = spec(m_fluffy, ortho=3.0, elev=20, rz=0)
+MODELS["mod_magnetic"] = spec(m_magnetic, ortho=3.0, elev=16, rz=-12)
+MODELS["mod_quiet"] = spec(m_moon, ortho=3.0, elev=6, rz=-12)
+MODELS["mod_floating"] = spec(m_floating, ortho=3.0, elev=14, rz=-10)
+MODELS["res_penguin"] = spec(m_penguin, 360, 440, 3.3, 14, True, 8)
+MODELS["res_bear"] = spec(m_bear, 360, 440, 3.3, 14, True, 6)
+MODELS["res_mole"] = spec(m_mole, 400, 360, 3.1, 18, True, -12)
+MODELS["prop_igloo"] = spec(m_igloo, 380, 300, 3.1, 24, True, -10)
+MODELS["prop_moon"] = spec(m_moon, 240, 240, 3.0, 0, True, 0)
+MODELS["prop_cloud"] = spec(m_cloud, 400, 300, 3.1, 8, True, 0)
+MODELS["ground_floe"] = spec(m_ground_floe, 1200, 380, 8.5, 52, False, 0)
 
 # ---------------- рендер ----------------
 def setup_scene(sp):

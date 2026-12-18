@@ -191,3 +191,7 @@ img.particle { height: auto; }
 .pv-pic .g-mod { height: 34px; }
 .res-big img { height: 62px; width: auto; vertical-align: middle; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .22)); }
 .res-big .g-mod { height: 40px; }
+
+/* новые сцены */
+.sprite.sp-puddle { width: 46%; height: 15%; border-radius: 50%; z-index: 1; background: radial-gradient(ellipse, rgba(70, 140, 200, .9), rgba(120, 180, 225, .55)); }
+.scene.fx-win .sprite.sp-hero.walker, .scene.fx-flaw .sprite.sp-hero.walker { animation: none; transition: transform 1.8s ease-in-out .3s; transform: translate(var(--dx), var(--dy)); }

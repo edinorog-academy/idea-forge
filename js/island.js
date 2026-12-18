@@ -25,7 +25,11 @@
     big: { icon: "🐘", name: "огромное" },
     grow: { icon: "🌱", name: "растёт" },
     sticky: { icon: "🍯", name: "липкое" },
-    cold: { icon: "❄️", name: "холод" }
+    cold: { icon: "❄️", name: "холод" },
+    tow: { icon: "🪢", name: "тащит" },
+    soak: { icon: "🧽", name: "впитывает" },
+    float: { icon: "🛟", name: "плавает" },
+    quiet: { icon: "🤫", name: "тишина" }
   };
 
   // g — род слова: m / f / n (для названия изобретения)
@@ -40,7 +44,12 @@
     { id: "pillow", icon: "🛏️", name: "подушка", g: "f", tags: ["soft"] },
     { id: "sprinkler", icon: "🚿", name: "поливалка", g: "f", tags: ["water"] },
     { id: "spring", icon: "➰", name: "пружина", g: "f", tags: ["jump"] },
-    { id: "freezer", icon: "🧊", name: "морозилка", g: "f", tags: ["cold"] }
+    { id: "freezer", icon: "🧊", name: "морозилка", g: "f", tags: ["cold"] },
+    { id: "rope", icon: "🪢", name: "верёвка", g: "f", tags: ["tow"] },
+    { id: "sponge", icon: "🧽", name: "губка", g: "f", tags: ["soak", "soft"] },
+    { id: "trampoline", icon: "🤸", name: "батут", g: "m", tags: ["jump", "soft"] },
+    { id: "musicbox", icon: "🎶", name: "музыкальная шкатулка", g: "f", tags: ["sound"] },
+    { id: "tent", icon: "⛺", name: "палатка", g: "f", tags: ["cover"] }
   ];
 
   const MODS = [
@@ -51,7 +60,11 @@
     { id: "singing", icon: "🎵", forms: { m: "поющий", f: "поющая", n: "поющее" }, tags: ["sound"] },
     { id: "glowing", icon: "✨", forms: { m: "светящийся", f: "светящаяся", n: "светящееся" }, tags: ["glow"] },
     { id: "bouncy", icon: "🦘", forms: { m: "прыгучий", f: "прыгучая", n: "прыгучее" }, tags: ["jump"] },
-    { id: "whirling", icon: "🌪️", forms: { m: "вертящийся", f: "вертящаяся", n: "вертящееся" }, tags: ["wind"] }
+    { id: "whirling", icon: "🌪️", forms: { m: "вертящийся", f: "вертящаяся", n: "вертящееся" }, tags: ["wind"] },
+    { id: "fluffy", icon: "🐑", forms: { m: "пушистый", f: "пушистая", n: "пушистое" }, tags: ["soft", "warm"] },
+    { id: "magnetic", icon: "🧲", forms: { m: "намагниченный", f: "намагниченная", n: "намагниченное" }, tags: ["pull"] },
+    { id: "quiet", icon: "🤫", forms: { m: "тихий", f: "тихая", n: "тихое" }, tags: ["quiet"], removes: ["sound", "shake"] },
+    { id: "floating", icon: "🛟", forms: { m: "плавучий", f: "плавучая", n: "плавучее" }, tags: ["float", "light_w"] }
   ];
 
   // ---------- Жители и их задачи ----------
@@ -173,6 +186,128 @@
         catch: "Изобретение поймало немного тумана. Но кораблики так и не видят причал.",
         glow: "Огонёк светит у самой воды — в густом тумане его почти не видно."
       }
+    },
+    {
+      id: "penguin", icon: "🐧", name: "Пингвин Кубик", place: "Дрейфующая льдина",
+      sky: "linear-gradient(#cfeaff, #eaf6ff 56%, #6ec1e4 57%, #3d9bc7)",
+      lock: "rope", deliver: "hero",
+      intro: "Кубик задремал на льдине, а проснулся посреди моря: течение унесло его от берега. Ужин в иглу стынет, а плыть пингвин не хочет — он только что причесался.",
+      routes: [
+        { id: "stick", need: ["tow", "sticky"], title: "Зацепить и подтянуть",
+          teaser: "Берег сам не придёт. Но за него можно зацепиться.",
+          text: "Липкий конец шлёпнулся прямо на иглу и прилип. Кубик потянул — и льдина поплыла к берегу." },
+        { id: "sail", need: ["catch", "wind"], title: "Поймать ветер",
+          teaser: "Воздух умеет толкать, если его как следует поймать.",
+          text: "Ветер надул изобретение, как парус, и льдина понеслась к берегу.",
+          flaw: { text: "Но тормозов у льдины нет: она врезалась в берег, и Кубик кувыркнулся в снег.", fix: ["soft"],
+            fixed: "Подошла она к берегу тихонько и мягко — ни одного кувырка." } },
+        { id: "bridge", need: ["grow", "big"], title: "Мост из ничего",
+          teaser: "Что, если дорогу вырастить прямо над водой?",
+          text: "Из льдины рванул вверх и вперёд огромный росток и лёг мостом до самого берега.",
+          flaw: { text: "Но мост качается, а лапы скользкие — Кубик едет по нему на животе.", fix: ["sticky"],
+            fixed: "Липкая кора держала лапы, и Кубик чинно прошёл по мосту, как по ковру." } },
+        { id: "balloon", need: ["light_w", "high"], title: "Лететь над волнами",
+          teaser: "Иногда проще не плыть, а оторваться от воды.",
+          text: "Изобретение подняло Кубика над волнами, и он полетел к берегу.",
+          flaw: { text: "Но куда лететь, оно не знает: Кубик пронёсся над иглу и приземлился где-то в соседней стране.", fix: ["pull", "sticky"],
+            fixed: "А потянуло его точно к иглу, и он приземлился у самой двери." } },
+        { id: "icepath", need: ["water", "cold"], title: "Ледяная дорожка",
+          teaser: "Море — это просто очень много воды. А воду можно заморозить.",
+          text: "Струи на лету превратились в лёд, и от льдины к берегу протянулась ледяная дорожка.",
+          flaw: { text: "Но дорожка гладкая, как каток: Кубик поехал по ней и не смог остановиться.", fix: ["sticky", "soft"],
+            fixed: "На такой дорожке лапы не скользят — Кубик дошёл до иглу спокойным шагом." } },
+        { id: "ring", need: ["float", "tow"], title: "Круг на верёвке",
+          teaser: "Если нельзя дойти, можно доплыть — только не самому.",
+          text: "Спасательный круг шлёпнулся рядом, и друзья на берегу вытянули Кубика на верёвке, как рыбку." }
+      ],
+      traps: {
+        pull: "Магнит потянулся к берегу, но льдина не железная. Зато к ней приплыла консервная банка.",
+        warm: "Тёплый воздух — и льдина начала таять! Кубик стоит уже на льдинке размером с коврик.",
+        sound: "Эхо покатилось по воде, а льдина и не подумала плыть. Пингвин получил только звон в ушах.",
+        glow: "На воде заиграли блики — красиво, но льдина дрейфует, как дрейфовала.",
+        shake: "Льдина затряслась, и Кубик едва не свалился в воду. Берег не ближе.",
+        jump: "Кубик подпрыгнул и шлёпнулся обратно на льдину. Только брызги.",
+        cover: "Над Кубиком раскрылась тень. Сухо и прохладно, но домой не ближе.",
+        soak: "Губка впитала немного моря… но море от этого не кончилось."
+      }
+    },
+    {
+      id: "bear", icon: "🐻", name: "Мишка Ворчун", place: "Сонная берлога",
+      sky: "linear-gradient(#26335f, #4d5593 62%, #2d3763)",
+      lock: "musicbox",
+      intro: "Завтра у Ворчуна важный день — зимняя спячка. А он ворочается уже третий час: то светло, то шумно, то как-то неуютно. Ему бы просто выспаться!",
+      routes: [
+        { id: "lullaby", need: ["sound", "soft"], title: "Колыбельная",
+          teaser: "Звук, который не будит, а укачивает.",
+          text: "Тихая мелодия закружилась по берлоге, и Ворчун засопел." },
+        { id: "blanket", need: ["warm", "soft"], title: "Тёплое облако",
+          teaser: "Холодно спать плохо. Но и слишком жарко — тоже.",
+          text: "Пушистое тёплое облако накрыло Ворчуна, и он свернулся калачиком.",
+          flaw: { text: "Только скоро под ним стало так жарко, что медведь сбросил всё и снова ворочается.", fix: ["wind"],
+            fixed: "А лёгкий сквознячок остужал воздух, и под одеялом было в самый раз." } },
+        { id: "darkquiet", need: ["cover", "quiet"], title: "Тёмный тихий уголок",
+          teaser: "Иногда нужно не добавить уюта, а убрать лишнее.",
+          text: "Над кроватью сомкнулся полог, звуки пропали — и берлога стала самым тёмным и тихим местом на свете." },
+        { id: "rain", need: ["water", "soft"], title: "Дождик по крыше",
+          teaser: "Ровный шорох — лучшее снотворное, говорят.",
+          text: "По крыше зашуршал мягкий дождик: кап-кап-кап. Ворчун улыбнулся во сне." },
+        { id: "frogs", need: ["glow", "jump"], title: "Занять соседей",
+          teaser: "Шумят-то на самом деле лягушки с болота. А если дать им занятие?",
+          text: "Светящийся прыгучий шарик перелетел на болото. Лягушки погнались за ним и замолчали — им тоже захотелось спать." },
+        { id: "cradle", need: ["soft", "wind"], title: "Качающийся гамак",
+          teaser: "Укачивает ведь не только музыка.",
+          text: "Лёгкий ветерок раскачал гамак — вверх-вниз, вверх-вниз — и Ворчун сладко уснул." }
+      ],
+      traps: {
+        sound: "Слишком громко! Ворчун подскочил и заворчал на всю берлогу.",
+        shake: "Всё затряслось — Ворчун проснулся окончательно.",
+        glow: "Стало светлее: Ворчун накрылся лапами, но спать не стал.",
+        cold: "Ворчун замёрз и свернулся в клубок, но сон не пришёл.",
+        jump: "Что-то скачет по берлоге: «Ну сколько можно!» — ворчит Мишка.",
+        big: "Изобретение заняло полберлоги. Ворчуну стало тесно и ещё беспокойнее.",
+        pull: "Изобретение притянуло к Ворчуну все шишки с пола. Лежать неудобно.",
+        warm: "Стало жарко. Ворчун сбросил одеяло."
+      }
+    },
+    {
+      id: "mole", icon: "⛏️", name: "Крот Тихон", place: "Мокрая нора", clears: "puddle",
+      sky: "linear-gradient(#a9b9c9, #d4dfe8 60%, #c7d6c0)",
+      lock: "bucket",
+      intro: "Тихон копал новый коридор, а наверху зарядил дождь. Вода течёт в нору, и спальня уже по щиколотку. Тихон стоит в каске и не знает, с чего начать.",
+      routes: [
+        { id: "bail", need: ["catch", "big"], title: "Вычерпать",
+          teaser: "Воды много, но её можно переложить в другое место.",
+          text: "Огромный черпак за пару взмахов вычерпал воду и выплеснул её на грядки." },
+        { id: "sponge", need: ["soak", "soft"], title: "Впитать",
+          teaser: "Некоторые вещи вбирают воду, как будто так и задумано.",
+          text: "Мягкая губка впитала лужу, а потом её выжали на улице." },
+        { id: "dry", need: ["wind", "warm"], title: "Высушить",
+          teaser: "Сырость не любит тёплых сквозняков.",
+          text: "Тёплый поток прошёлся по норе — вода испарилась, пол блестит." },
+        { id: "boat", need: ["float", "soft"], title: "Плавучая кровать",
+          teaser: "А может, пусть вода остаётся — а Тихон будет сверху?",
+          text: "Тихон забрался на мягкий плавучий матрас и поплыл по затопленной спальне, как капитан.",
+          flaw: { text: "Только матрас всё время плывёт в стену и бьётся: бум-бум.", fix: ["sticky", "pull"],
+            fixed: "А матрас держался на месте, как привязанный, и Тихон спокойно отдыхал." } },
+        { id: "freeze", need: ["cold", "catch"], title: "Заморозить и вынести",
+          teaser: "Воду трудно носить. А лёд?",
+          text: "Вода в ёмкости превратилась в ледяные кубики, и Тихон вынес их наверх, как коробку конфет." },
+        { id: "roof", need: ["cover", "big"], title: "Остановить дождь",
+          teaser: "Можно не убирать воду, а не пускать новую.",
+          text: "Над входом раскрылась огромная крыша, и дождь пошёл мимо норы.",
+          flaw: { text: "Но порыв ветра выкрутил её — крыша улетела вместе с шапкой Тихона.", fix: ["sticky"],
+            fixed: "А вот приклеенную крышу ветер не сдвинул — даже каска осталась на месте." } }
+      ],
+      traps: {
+        shake: "Нора затряслась, с потолка посыпалась земля — воды стало даже больше.",
+        water: "Тихон добавил воды. Ему не помогло: ночевать в луже он не любит.",
+        sound: "Эхо бегало по норе, а вода никуда не ушла.",
+        glow: "Теперь воду хорошо видно. Но она всё ещё здесь.",
+        jump: "Тихон подпрыгнул — и плюхнулся в лужу. Брызги до потолка.",
+        cold: "Часть воды замёрзла, но кубики остались в норе — вынести их нечем.",
+        pull: "Магнит нашёл в норе три гвоздя и каску. Воду не нашёл.",
+        high: "Изобретение выросло до потолка — воды в норе от этого не убавилось."
+      }
     }
   ];
 
@@ -193,6 +328,20 @@
       { img: "prop_boat_red", x: 62, y: 42, s: 4.6, id: "goal", d: 8 },
       { img: "prop_boat_yellow", x: 82, y: 56, s: 3.8, id: "goal2", d: 10 },
       { img: "res_seal", x: 4, y: 44, s: 7.5, id: "hero", d: 12 }
+    ] },
+    penguin: { res: "res_penguin", ground: "ground_floe", groundCss: { left: "-18%", width: "66%", bottom: "-9%" }, scene: [
+      { img: "prop_igloo", x: 66, y: 40, s: 7, id: "goal", d: 8 },
+      { img: "res_penguin", x: 7, y: 40, s: 5.6, id: "hero", d: 12 }
+    ] },
+    bear: { res: "res_bear", ground: "ground_hill", groundCss: { filter: "brightness(.6) saturate(.75)" }, scene: [
+      { img: "prop_tree", x: 56, y: 4, s: 10, id: "tree", d: 5, css: { filter: "brightness(.62) saturate(.8)" } },
+      { img: "prop_moon", x: 76, y: 3, s: 3.4, id: "moon", d: 4 },
+      { img: "res_bear", x: 12, y: 42, s: 5.8, id: "hero", d: 12 }
+    ] },
+    mole: { res: "res_mole", ground: "ground_hill", groundCss: { filter: "saturate(.65) brightness(.88)" }, scene: [
+      { img: "prop_cloud", x: 52, y: 0, s: 7.5, id: "cloud", d: 4 },
+      { e: "", x: 8, y: 58, s: 1, id: "puddle", d: 4 },
+      { img: "res_mole", x: 22, y: 42, s: 6.4, id: "hero", d: 12 }
     ] }
   };
   RESIDENTS.forEach((r) => Object.assign(r, ART[r.id]));
@@ -331,6 +480,7 @@
       if (it.id) el.dataset.id = it.id;
       el.style.left = it.x + "%"; el.style.top = it.y + "%";
       el.style.setProperty("--d", it.d || 8);
+      if (it.css) Object.assign(el.style, it.css);
       sc.appendChild(el);
     });
   }
@@ -351,7 +501,7 @@
   function cardHtml(item, label, kind) {
     const locked = lockedCard() === item.id;
     const tags = item.tags.map((t) => `<i title="${TAGS[t].name}">${TAGS[t].icon} ${TAGS[t].name}</i>`).join("")
-      + (item.removes ? `<i class="minus">без тепла</i>` : "");
+      + (item.removes ? item.removes.map((t) => `<i class="minus">без: ${TAGS[t].name}</i>`).join("") : "");
     return `<button type="button" class="card ${kind}${locked ? " locked" : ""}" data-kind="${kind}" data-id="${item.id}" ${locked ? "disabled title=\"На уровне «Изобретатель» эта очевидная карточка заперта\"" : ""}>
       <span class="card-icon">${locked ? "🔒" : pic(kind, item)}</span><span class="card-name">${label}</span><span class="card-tags">${tags}</span></button>`;
   }
@@ -457,6 +607,14 @@
       sc.appendChild(p);
     }
   }
+  function walkHero(sc) {
+    const hero = sc.querySelector(".sp-hero"), goal = sc.querySelector(".sp-goal");
+    if (!hero || !goal) return;
+    const a = hero.getBoundingClientRect(), b = goal.getBoundingClientRect();
+    hero.style.setProperty("--dx", (b.left - a.width * 0.35 - a.left) + "px");
+    hero.style.setProperty("--dy", (b.bottom - a.bottom - 6) + "px");
+    hero.classList.add("walker");
+  }
   function deliver(el) {
     const hero = $("scene").querySelector(".sp-hero"); if (!hero) return;
     const a = el.getBoundingClientRect(); const b = hero.getBoundingClientRect();
@@ -488,13 +646,16 @@
     // мир показывает результат
     if (mood === "win") {
       sc.classList.add("fx-win");
-      if (r.deliver) sc.querySelectorAll(".sp-goal, .sp-goal2").forEach(deliver);
+      if (r.deliver === "hero") walkHero(sc);
+      else if (r.deliver) sc.querySelectorAll(".sp-goal, .sp-goal2").forEach(deliver);
+      if (r.clears) sc.querySelectorAll(".sp-" + r.clears).forEach((el) => el.classList.add("gone"));
+      if (r.id === "bear") burst(sc, "💤", 6);
       if (r.id === "seal") { const fog = sc.querySelector(".sp-fog"); if (fog) fog.classList.add("gone"); }
       if (r.id === "snowman") { const d = sc.querySelector(".sp-drip"); if (d) d.classList.add("gone"); }
       burstImg(sc, "fx_star", 8);
     } else {
       sc.classList.add("fx-flaw");
-      if (r.deliver) sc.querySelectorAll(".sp-goal").forEach(deliver);
+      if (r.deliver && r.deliver !== "hero") sc.querySelectorAll(".sp-goal").forEach(deliver);
     }
 
     const improvedNow = mood === "win" && !!rt.flaw;
