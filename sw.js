@@ -2,7 +2,7 @@
 // Service Worker для 100% автономной офлайн-работы приложения CreativeTrainer
 
 const CACHE_PREFIX = "idea-forge-";
-const CACHE_NAME = `${CACHE_PREFIX}v12`;
+const CACHE_NAME = `${CACHE_PREFIX}v13`;
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -34,6 +34,18 @@ const ASSETS_TO_CACHE = [
   "./assets/3d/ground_hill.png",
   "./assets/3d/ground_pier.png",
   "./assets/3d/base_boat.png",
+  "./assets/3d/base_kite.png",
+  "./assets/3d/base_fan.png",
+  "./assets/3d/base_candle.png",
+  "./assets/3d/base_basket.png",
+  "./assets/3d/base_plunger.png",
+  "./assets/3d/base_bell.png",
+  "./assets/3d/base_ladder.png",
+  "./assets/3d/mod_loud.png",
+  "./assets/3d/mod_long.png",
+  "./assets/3d/mod_sweet.png",
+  "./assets/3d/mod_sea.png",
+  "./assets/3d/mod_rubber.png",
   "./assets/3d/base_mirror.png",
   "./assets/3d/base_parachute.png",
   "./assets/3d/base_rocket.png",

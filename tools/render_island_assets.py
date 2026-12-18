@@ -679,6 +679,87 @@ def m_ground_moon():
     for i in range(8):
         sphere((random.uniform(-2.8, 2.8), random.uniform(-0.7, 0.7), 0.22), (random.uniform(.08, .18), random.uniform(.06, .12), .08), hexc("#9aa0b3"), rough=0.9)
 
+
+# ---------- волна 4 ----------
+def m_kite():
+    poly([(0, 1.7), (1.0, 0.5), (0, -1.1), (-1.0, 0.5)], hexc("#ff6b6b"), thick=0.08, bevel=0.02, rot=(math.pi / 2, 0, 0)) if False else None
+    box((0, 0, 1.2), (1.5, 0.06, 1.5), hexc("#ff6b6b"), rot=(0, math.pi / 4, 0), bevel=0.02)
+    box((0, -0.04, 1.2), (0.12, 0.05, 2.1), hexc("#ffd166"), bevel=0.01)
+    box((0, -0.04, 1.2), (2.1, 0.05, 0.12), hexc("#ffd166"), bevel=0.01)
+    tube([(0, 0, 0.1 + 0.18 * i) if False else (0.22 * math.sin(i * 1.3), 0, 0.1 - 0.0 * i + (0.1 - i * 0.14)) for i in range(7)], 0.025, hexc("#f4f1de"))
+    for i, c in enumerate(("#4cc9f0", "#ffd166", "#06d6a0")):
+        poly([(-0.18, 0.0), (0.18, 0.0), (0, 0.32)], hexc(c), thick=0.04, rot=(math.pi / 2, 0, 0)) if False else sphere((0.18 * (-1) ** i, 0, -0.1 - i * 0.28), (0.14, 0.04, 0.09), hexc(c))
+
+def m_fan():
+    for i in range(7):
+        a = math.radians(-60 + i * 20)
+        box((1.0 * math.sin(a), 0, 0.2 + 1.0 * math.cos(a)), (0.3, 0.05, 2.0), hexc("#ff9f1c" if i % 2 else "#ffd166"), rot=(0, a, 0), bevel=0.01)
+    sphere((0, 0, 0.2), 0.13, hexc("#5b4636"))
+
+def m_candle():
+    cyl((0, 0, 0.8), 0.45, 1.6, hexc("#fff3d6"), rough=0.6)
+    cyl((0, 0, 1.62), 0.04, 0.25, hexc("#3d405b"))
+    sphere((0, 0, 1.95), (0.17, 0.17, 0.32), hexc("#ffb703"), emit=6)
+    cyl((0, 0, 0.05), 0.75, 0.1, hexc("#6ec1e4"), metal=0.4)
+
+def m_basket():
+    cyl((0, 0, 0.8), 0.85, 1.6, hexc("#c98b4e"), r2=1.1, rough=0.8)
+    for z in (0.35, 0.8, 1.25):
+        torus((0, 0, z), 0.9 + z * 0.15, 0.04, hexc("#8a5a2b"))
+    torus((0, 0, 1.6), 1.1, 0.07, hexc("#8a5a2b"))
+    tube([(1.1 * math.cos(t), 0, 1.6 + 1.0 * math.sin(t)) for t in [i * math.pi / 14 for i in range(15)]], 0.06, hexc("#8a5a2b"))
+
+def m_plunger():
+    cyl((0, 0, 1.1), 0.08, 1.8, hexc("#c98b4e"))
+    cyl((0, 0, 0.35), 0.75, 0.7, hexc("#ef476f"), r2=0.12, rough=0.35)
+
+def m_bell():
+    cyl((0, 0, 0.9), 0.35, 1.4, hexc("#ffd166"), r2=0.95, metal=0.8, rough=0.25)
+    sphere((0, 0, 1.6), (0.36, 0.36, 0.3), hexc("#ffd166"), metal=0.8, rough=0.25)
+    torus((0, 0, 1.95), 0.15, 0.04, hexc("#d9a43b"))
+    sphere((0, 0, 0.1), 0.2, hexc("#d9a43b"), metal=0.8)
+
+def m_ladder():
+    for x in (-0.55, 0.55):
+        cyl((x, 0, 1.2), 0.07, 2.4, hexc("#c98b4e"))
+    for z in (0.3, 0.85, 1.4, 1.95):
+        cyl((0, 0, z), 0.05, 1.1, hexc("#e0a96d"), rot=(0, math.pi / 2, 0))
+
+def m_loud():
+    cone_dir((0, 0, 0.4), (1, 0, 0.0), 0.25, 0.1, hexc("#ef476f")) if False else None
+    cyl((0, 0, 1.0), 0.3, 0.9, hexc("#ef476f"), r2=0.9, rot=(0, math.pi / 2, 0), rough=0.3)
+    cyl((-0.55, 0, 1.0), 0.25, 0.3, hexc("#3d405b"), rot=(0, math.pi / 2, 0))
+    box((-0.3, 0, 0.5), (0.2, 0.15, 0.45), hexc("#3d405b"), bevel=0.03)
+    for i, r in enumerate((0.5, 0.8, 1.1)):
+        torus((0.7 + i * 0.3, 0, 1.0), r * 0.5, 0.03, hexc("#ffd166"), rot=(0, math.pi / 2, 0))
+
+def m_long():
+    box((0, 0, 1.2), (0.35, 0.18, 2.6), hexc("#ffd166"), bevel=0.04)
+    for i in range(10):
+        box((0.12, -0.1, 0.0 + i * 0.26), (0.18 if i % 5 else 0.3, 0.03, 0.03), hexc("#3d405b"), bevel=0.0)
+    cone_dir((0, 0, 2.5), (0, 0, 1), 0.28, 0.5, hexc("#ef476f"))
+    cone_dir((0, 0, -0.1), (0, 0, -1), 0.28, 0.5, hexc("#ef476f"))
+
+def m_sweet():
+    cyl((0, 0, 0.7), 0.05, 1.4, hexc("#f4f1de"))
+    cyl((0, 0, 1.75), 0.8, 0.22, hexc("#ff5d8f"), rot=(math.pi / 2, 0, 0), rough=0.2)
+    for r, c in ((0.55, "#ffffff"), (0.3, "#ff5d8f")):
+        torus((0, -0.12, 1.75), r, 0.05, hexc(c), rot=(math.pi / 2, 0, 0))
+
+def m_sea():
+    drop((0, 0, 1.1), 1.3, hexc("#3a86ff"), rough=0.12)
+    for k in range(7):
+        a = k * 2 * math.pi / 7
+        sphere((0.95 * math.cos(a), 0.95 * math.sin(a), 0.15), (0.38, 0.38, 0.2), hexc("#ffffff"), rough=0.3)
+
+def m_rubber():
+    sphere((0, 0, 0.8), (0.75, 0.6, 0.65), hexc("#ffd23f"), rough=0.2)
+    sphere((0.55, 0, 1.5), 0.42, hexc("#ffd23f"), rough=0.2)
+    cone_dir((0.95, 0, 1.45), (1, 0, 0), 0.17, 0.3, hexc("#ff7b00"))
+    eye((0.82, 0.22, 1.6), 0.07, (1, 0.3, 0))
+    eye((0.82, -0.22, 1.6), 0.07, (1, -0.3, 0))
+    sphere((-0.4, 0, 1.0), (0.35, 0.12, 0.25), hexc("#f2b705"), rot=(0, 0.3, 0))
+
 # имя -> (функция, размер, ортомасштаб, возвышение камеры, нормировать, поворот)
 def spec(fn, w=320, h=320, ortho=3.5, elev=62, norm=True, rz=-28):
     return dict(fn=fn, w=w, h=h, ortho=ortho, elev=elev, norm=norm, rz=rz)
@@ -730,6 +811,11 @@ MODELS["res_elephant"] = spec(m_elephant, 440, 380, 3.2, 16, True, -28)
 MODELS["prop_station"] = spec(m_station, 380, 300, 3.2, 10, True, -8)
 MODELS["prop_cake"] = spec(m_cake, 300, 300, 3.0, 24, True, 0)
 MODELS["ground_moon"] = spec(m_ground_moon, 1200, 380, 8.3, 52, False, 0)
+
+for n, e in (("kite", 14), ("fan", 20), ("candle", 20), ("basket", 22), ("plunger", 26), ("bell", 20), ("ladder", 16)):
+    MODELS["base_" + n] = spec(globals()["m_" + n], ortho=3.0, elev=e)
+for n, e in (("loud", 18), ("long", 12), ("sweet", 14), ("sea", 24), ("rubber", 18)):
+    MODELS["mod_" + n] = spec(globals()["m_" + n], ortho=3.0, elev=e, rz=-12)
 
 # ---------------- рендер ----------------
 def setup_scene(sp):

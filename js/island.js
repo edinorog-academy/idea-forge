@@ -54,7 +54,14 @@
     { id: "parachute", icon: "🪂", name: "парашют", g: "m", tags: ["catch", "light_w"] },
     { id: "rocket", icon: "🚀", name: "ракета", g: "f", tags: ["high", "wind"] },
     { id: "mirror", icon: "🪞", name: "зеркальце", g: "n", tags: ["reflect"] },
-    { id: "boat", icon: "⛵", name: "лодочка", g: "f", tags: ["float"] }
+    { id: "boat", icon: "⛵", name: "лодочка", g: "f", tags: ["float"] },
+    { id: "kite", icon: "🪁", name: "воздушный змей", g: "m", tags: ["high", "tow"] },
+    { id: "fan", icon: "🪭", name: "веер", g: "m", tags: ["wind"] },
+    { id: "candle", icon: "🕯️", name: "свеча", g: "f", tags: ["glow", "warm"] },
+    { id: "basket", icon: "🧺", name: "корзинка", g: "f", tags: ["catch", "soft"] },
+    { id: "plunger", icon: "🪠", name: "присоска", g: "f", tags: ["sticky", "pull"] },
+    { id: "bell", icon: "🔔", name: "колокольчик", g: "m", tags: ["sound"] },
+    { id: "ladder", icon: "🪜", name: "лестница", g: "f", tags: ["high"] }
   ];
 
   const MODS = [
@@ -72,7 +79,12 @@
     { id: "floating", icon: "🛟", forms: { m: "плавучий", f: "плавучая", n: "плавучее" }, tags: ["float", "light_w"] },
     { id: "shiny", icon: "💎", forms: { m: "сверкающий", f: "сверкающая", n: "сверкающее" }, tags: ["reflect", "glow"] },
     { id: "wet", icon: "💦", forms: { m: "мокрый", f: "мокрая", n: "мокрое" }, tags: ["water"] },
-    { id: "hot", icon: "🔥", forms: { m: "горячий", f: "горячая", n: "горячее" }, tags: ["warm"] }
+    { id: "hot", icon: "🔥", forms: { m: "горячий", f: "горячая", n: "горячее" }, tags: ["warm"] },
+    { id: "loud", icon: "📢", forms: { m: "громкий", f: "громкая", n: "громкое" }, tags: ["sound", "shake"] },
+    { id: "long", icon: "📏", forms: { m: "длинный", f: "длинная", n: "длинное" }, tags: ["tow", "high"] },
+    { id: "sweet", icon: "🍭", forms: { m: "сладкий", f: "сладкая", n: "сладкое" }, tags: ["sticky", "soft"] },
+    { id: "sea", icon: "🌊", forms: { m: "морской", f: "морская", n: "морское" }, tags: ["water", "float"] },
+    { id: "rubber", icon: "🦆", forms: { m: "резиновый", f: "резиновая", n: "резиновое" }, tags: ["jump", "soft"] }
   ];
 
   // ---------- Жители и их задачи ----------
