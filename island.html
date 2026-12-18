@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Остров IDEA FORGE">
-  <link rel="stylesheet" href="./css/island.css?v=3d10">
+  <link rel="stylesheet" href="./css/island.css?v=3d11">
 </head>
 <body>
   <div class="app">
@@ -19,6 +19,7 @@
       <div class="brand"><img class="brand-avatar" src="./assets/idea-forge-avatar.png" alt="IDEA FORGE"><span><b>IDEA FORGE</b><small>Остров чудо-штук · прототип</small></span></div>
       <div class="top-actions">
         <span class="sparks" id="sparks" title="Искры: каждый новый способ и каждое улучшение">✨ 0</span>
+        <button class="chip" id="help-btn" type="button">❓ Как играть</button>
         <button class="chip" id="install-btn" type="button" hidden>📲 Установить</button>
         <button class="chip" id="album-btn" type="button">📒 Альбом</button>
         <button class="chip" id="level-btn" type="button">⚙️ <span id="level-name">Уровень</span></button>
@@ -80,6 +81,31 @@
     </div>
   </div>
 
+  <div class="overlay" id="help-overlay" hidden>
+    <div class="modal wide help">
+      <div class="modal-head"><h2>❓ Как играть</h2><button class="chip" id="help-close" type="button">✕</button></div>
+      <p>На острове живут жители, и у каждого беда. Придумай <b>чудо-штуку</b>, которая поможет. Верный ответ не один: <b>чем больше разных способов найдёшь, тем лучше</b>.</p>
+      <ol>
+        <li><b>Прочитай беду</b> жителя и загадки в списке «Способы помочь».</li>
+        <li><b>Выбери предмет</b>: нажми на карточку (зонт, ведро, магнит…).</li>
+        <li><b>Выбери чудо-свойство</b> (растущий, липкий, ледяной…). Под каждой карточкой подписано, что она умеет («ловит», «ветер», «холод»), это главная подсказка.</li>
+        <li>Нажми оранжевую кнопку <b>«Испытать!»</b> и смотри, что случится на острове.</li>
+        <li>Прочитай результат:
+          <ul>
+            <li><b>Получилось</b> — новый способ и ✨ искра. Можно назвать изобретение и записать в альбом.</li>
+            <li><b>Почти, но есть неприятность</b> — нажми «Улучшить изобретение», добавь ещё одно свойство и испытай снова.</li>
+            <li><b>Не то</b> — мир покажет смешную реакцию. Это тоже открытие!</li>
+          </ul>
+        </li>
+        <li>Нажми <b>«Придумать другой способ →»</b> и ищи следующий. Одинаковые способы считаются один раз.</li>
+      </ol>
+      <p><b>Новый житель</b> открывается, когда найдёшь 2 способа («Искорка») или 3 способа («Мастер» и «Изобретатель»).</p>
+      <p><b>Советы:</b> смотри на слова на карточках и думай, какие две вместе дадут нужное. Пробуй странные сочетания. Ошибаться можно сколько угодно. Убрать карточку можно, нажав на рамку в «Мастерской».</p>
+      <p class="muted">📒 В альбоме видны все найденные способы. Прогресс хранится в браузере этого устройства. Уровень можно сменить кнопкой ⚙️.</p>
+      <button class="go small" id="help-ok" type="button">Понятно, играем!</button>
+    </div>
+  </div>
+
   <div class="overlay" id="install-overlay" hidden>
     <div class="modal">
       <h2>📲 Установить игру на телефон</h2>
@@ -90,6 +116,6 @@
     </div>
   </div>
 
-  <script src="./js/island.js?v=3d10"></script>
+  <script src="./js/island.js?v=3d11"></script>
 </body>
 </html>

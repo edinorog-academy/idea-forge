@@ -980,6 +980,10 @@
   });
   scn.addEventListener("pointerleave", () => { scn.style.setProperty("--px", 0); scn.style.setProperty("--py", 0); });
 
+  $("help-btn").addEventListener("click", () => { $("help-overlay").hidden = false; });
+  $("help-close").addEventListener("click", () => { $("help-overlay").hidden = true; });
+  $("help-ok").addEventListener("click", () => { $("help-overlay").hidden = true; });
+
   $("go-btn").addEventListener("click", test);
   $("level-btn").addEventListener("click", openLevels);
   $("album-btn").addEventListener("click", openAlbum);

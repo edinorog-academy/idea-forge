@@ -2,7 +2,7 @@
 // Service Worker для 100% автономной офлайн-работы приложения CreativeTrainer
 
 const CACHE_PREFIX = "idea-forge-";
-const CACHE_NAME = `${CACHE_PREFIX}v11`;
+const CACHE_NAME = `${CACHE_PREFIX}v12`;
 
 const ASSETS_TO_CACHE = [
   "./",
