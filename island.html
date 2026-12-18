@@ -6,7 +6,12 @@
   <meta name="theme-color" content="#7dd3fc">
   <title>IDEA FORGE — Остров чудо-штук</title>
   <link rel="icon" type="image/png" href="./assets/idea-forge-avatar.png">
-  <link rel="stylesheet" href="./css/island.css?v=3d7">
+  <link rel="manifest" href="./manifest-island.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/idea-forge-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Остров IDEA FORGE">
+  <link rel="stylesheet" href="./css/island.css?v=3d8">
 </head>
 <body>
   <div class="app">
@@ -14,6 +19,7 @@
       <div class="brand"><img class="brand-avatar" src="./assets/idea-forge-avatar.png" alt="IDEA FORGE"><span><b>IDEA FORGE</b><small>Остров чудо-штук · прототип</small></span></div>
       <div class="top-actions">
         <span class="sparks" id="sparks" title="Искры: каждый новый способ и каждое улучшение">✨ 0</span>
+        <button class="chip" id="install-btn" type="button" hidden>📲 Установить</button>
         <button class="chip" id="album-btn" type="button">📒 Альбом</button>
         <button class="chip" id="level-btn" type="button">⚙️ <span id="level-name">Уровень</span></button>
       </div>
@@ -72,6 +78,16 @@
     </div>
   </div>
 
-  <script src="./js/island.js?v=3d7"></script>
+  <div class="overlay" id="install-overlay" hidden>
+    <div class="modal">
+      <h2>📲 Установить игру на телефон</h2>
+      <p><b>Android (Chrome):</b> нажмите меню <b>⋮</b> справа вверху → <b>«Установить приложение»</b> (или «Добавить на главный экран»).</p>
+      <p><b>iPhone (Safari):</b> нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой внизу) → <b>«На экран „Домой“»</b>.</p>
+      <p class="muted">Иконка появится на экране телефона, и игра будет открываться как обычное приложение, даже без интернета (после первого запуска).</p>
+      <button class="go small" id="install-close" type="button">Понятно</button>
+    </div>
+  </div>
+
+  <script src="./js/island.js?v=3d8"></script>
 </body>
 </html>

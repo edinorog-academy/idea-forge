@@ -997,6 +997,27 @@
     current = "hedgehog"; persist(); $("album-overlay").hidden = true; resetBench(); renderAll();
   });
 
+  // ---------- установка на телефон ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+  let deferredInstall = null;
+  const installBtn = $("install-btn");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (!isStandalone) installBtn.hidden = false;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+  window.addEventListener("appinstalled", () => { installBtn.hidden = true; $("install-overlay").hidden = true; });
+  installBtn.addEventListener("click", async () => {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch (e) { /* окно закрыто */ }
+      deferredInstall = null;
+    } else {
+      $("install-overlay").hidden = false;
+    }
+  });
+  $("install-close").addEventListener("click", () => { $("install-overlay").hidden = true; });
+
   renderAll();
   if (!save.level) openLevels();
 })();

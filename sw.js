@@ -2,7 +2,7 @@
 // Service Worker для 100% автономной офлайн-работы приложения CreativeTrainer
 
 const CACHE_PREFIX = "idea-forge-";
-const CACHE_NAME = `${CACHE_PREFIX}v10`;
+const CACHE_NAME = `${CACHE_PREFIX}v11`;
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -10,6 +10,10 @@ const ASSETS_TO_CACHE = [
   "./manifest.webmanifest",
   "./assets/idea-forge-lab.png",
   "./assets/idea-forge-avatar.png",
+  "./assets/idea-forge-icon-180.png",
+  "./assets/idea-forge-icon-192.png",
+  "./assets/idea-forge-icon-512.png",
+  "./manifest-island.webmanifest",
   "./forge-prototype.html",
   "./island.html",
   "./css/island.css",
@@ -116,35 +120,30 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Перехват запросов (Стратегия: Cache-First с откатом на Network)
+// Перехват запросов. Сначала сеть (чтобы после обновления игры сразу видеть новую версию),
+// без сети — копия из кэша IDEA FORGE.
 self.addEventListener("fetch", (event) => {
-  // Игнорируем не-GET запросы и сторонние схемы
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.match(event.request).then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === "basic") {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
-
-        // Если в кэше этой игры нет — запрашиваем сеть и сохраняем копию сюда же.
-        return fetch(event.request)
-          .then((networkResponse) => {
-            if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== "basic") {
-              return networkResponse;
-            }
-
-            cache.put(event.request, networkResponse.clone());
-            return networkResponse;
-          })
-          .catch(() => {
-            // Офлайн-фоллбэк также ищем только в кэше IDEA FORGE.
-            if (event.request.headers.get("accept")?.includes("text/html")) {
-              return cache.match("./index.html");
-            }
-          });
+        return networkResponse;
       })
-    )
+      .catch(() =>
+        caches.open(CACHE_NAME).then(async (cache) => {
+          const hit = await cache.match(event.request, { ignoreSearch: true });
+          if (hit) return hit;
+          if ((event.request.headers.get("accept") || "").includes("text/html")) {
+            return cache.match("./index.html");
+          }
+          return Response.error();
+        })
+      )
   );
 });
